@@ -1,12 +1,12 @@
 # 注册命令与普通消息处理函数
 
-群聊和单聊可以共用同一个处理函数。上下文会选择回复目标，无需拼接群或用户的发送路径。
+群聊和单聊可以共用同一个处理函数。SDK 会根据上下文确定回复对象，你无需手动拼接群聊或单聊的请求路径。
 
 ## 配置事件订阅
 
 ### 使用 WebSocket
 
-将所需条目合并到 `config.yaml` 现有的 `connection.websocket.intents` 列表，保留其他业务订阅。保存后重启机器人。
+将需要的订阅项添加到 `config.yaml` 现有的 `connection.websocket.intents` 列表中，保留已有的其他订阅。保存配置后重启机器人。
 
 ```yaml
 connection:
@@ -16,11 +16,11 @@ connection:
       - GROUP_AND_C2C_EVENT
 ```
 
-[全部 Intent 与下属事件](./intents.md)
+[各 Intent 对应的事件](./intents.md)
 
 ### 使用 Webhook
 
-在 QQ 机器人运营与管理后台选择 **开发设置 → 事件订阅与回调**。将接入方式设为 **Webhook**。在 **接收事件配置** 选择 **部分接收**，按事件标识勾选`C2C_MESSAGE_CREATE` 和 `GROUP_AT_MESSAGE_CREATE`。其他处理函数按实际事件勾选。保存设置。已选 **全部接收** 时，无需逐项勾选。
+打开 QQ 机器人运营与管理后台的 **开发设置 → 事件订阅与回调**，将接入方式设为 **Webhook**。在 **接收事件配置** 中选择 **部分接收**，按事件标识勾选 `C2C_MESSAGE_CREATE` 和 `GROUP_AT_MESSAGE_CREATE`。其他处理函数按实际事件勾选，然后保存设置。如果已选择 **全部接收**，可以跳过逐项勾选这一步。
 
 [QQ 机器人运营与管理后台](https://q.qq.com/qqbot/dashboard/) · [配置 HTTPS 回调](./webhook.md)
 
@@ -77,7 +77,7 @@ func receive(ctx *types.Context) error {
 1. 当前事件类型匹配的已注册命令。
 2. 当前类型的 `OnMessage`。
 3. `OnAnyMessage`，仅限已知消息类型。
-4. 旧构造器默认处理函数等兼容路径。
+4. 为兼容旧版而保留的处理方式，包括旧构造器的默认处理函数。
 
 命令 -> 当前类型的 OnMessage -> OnAnyMessage -> 兼容路径
 
@@ -96,14 +96,14 @@ func receive(ctx *types.Context) error {
 ## 注意事项
 
 - 访问 `ctx.Args` 的下标前，先检查长度。
-- 同一注册位置以后注册的处理函数为准。nil 处理函数会被忽略。
-- 群聊艾特对应 `GROUP_AT_MESSAGE_CREATE`。开通后实际收到的群全量消息对应 `GROUP_MESSAGE_CREATE`。
+- 在同一位置重复注册时，最后注册的处理函数生效。SDK 会忽略值为 nil 的处理函数。
+- 群聊中 @机器人的消息对应 `GROUP_AT_MESSAGE_CREATE`。开通后实际收到的群全量消息对应 `GROUP_MESSAGE_CREATE`。
 - 注册群全量消息时，不会同时注册艾特事件。[事件订阅](README.md)需与平台权限匹配。
 - 消息型 `OnEvent` 保留旧版兼容行为。统一接收正文和附件时，使用 `OnMessage`。
 - 交互不会进入 `OnAnyMessage`。SDK 不自动 ACK，确认方式见[按钮回调](../../server-api/messages/interactions/button-callbacks.md)。
-- 处理函数可能并发执行。处理函数应响应 `ctx.RequestContext()`。
+- 多个处理函数可能同时运行，每个函数都应响应 `ctx.RequestContext()`。
 - 通过原指针使用 `Context`，避免复制整个结构。事件数据和 `Context` 的公开字段只供读取。
 
 ## 另请参阅
 
-[消息富文本接收](../../server-api/messages/rich-content.md) · [按钮回调](../../server-api/messages/interactions/button-callbacks.md) · [官方事件结构](https://bot.q.qq.com/wiki/develop/api-v2/dev-prepare/interface-framework/event-emit.html) · [官方群聊艾特消息事件](https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_at_message_create.html)
+[消息富文本接收](../../server-api/messages/rich-content.md) · [按钮回调](../../server-api/messages/interactions/button-callbacks.md) · [官方事件结构](https://bot.q.qq.com/wiki/develop/api-v2/dev-prepare/interface-framework/event-emit.html) · [官方群聊中 @机器人的消息消息事件](https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_at_message_create.html)

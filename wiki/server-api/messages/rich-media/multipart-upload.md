@@ -1,6 +1,6 @@
 # 分片上传本地文件
 
-`UploadFile` 返回前会算好文件哈希，完成预上传，再逐个 PUT 并确认分片，最后合并文件。上传完成后，用返回的 `file_info` 回复用户或发送主动消息（proactive message）。
+`UploadFile` 会先计算文件哈希并完成预上传，再通过 PUT 请求逐个上传并确认分片，合并文件后才返回。上传完成后，用返回的 `file_info` 回复用户或发送主动消息（proactive message）。
 
 ## 上传并回复本地图片
 
@@ -46,22 +46,22 @@ func replyLocalImage(ctx *types.Context, path string) error {
 
 `FileUpload.Reader` 接收 `io.ReaderAt`。可以传入 `bytes.Reader` 或支持随机读取的业务存储。
 
-## 上传流程与底层入口
+## 分步调用上传接口
 
 按以下顺序调用底层接口。
 
 | 阶段 | 方法 | 重要参数 |
 | --- | --- | --- |
 | 准备 | `Client.PrepareUpload(ctx, target, metadata)` | `UploadPrepareRequest` 的整文件 MD5、SHA1、MD5TenM |
-| 上传分片 | `Client.UploadPart(ctx, part, reader, size)` | 原始字节，精确 size |
+| 上传分片 | `Client.UploadPart(ctx, part, reader, size)` | 分片的原始字节，size 须与实际字节数一致 |
 | 确认分片 | `Client.FinishUploadPart(ctx, target, input)` | UploadID、原始 PartIndex、分片大小与 MD5 |
-| 合并 | `Client.UploadMedia(ctx, target, request)` | 选择 UploadID 来源并设置 FileName、FileType |
+| 合并 | `Client.UploadMedia(ctx, target, request)` | 指定 UploadID 的来源，填写 FileName 和 FileType |
 
 预上传和分片完成使用会话路径下的 `upload_prepare`、`upload_part_finish`。预上传中的文件大小和分片大小使用十进制字符串。
 
 服务端返回 `UploadPrepareResult`。结果包含 `UploadID`、`BlockSize`、`Parts` 和 `UploadConfig`。`UploadFile` 在传输前校验整份分片计划。
 
-下面的函数组合单个分片的上传和确认。调用方核对偏移量、分片归属和已保存的计划。全部分片完成后，再由调用方合并。
+下面的函数会上传并确认一个分片。调用方核对偏移量、分片归属和已保存的计划。全部分片完成后，再由调用方合并。
 
 ```go
 package guide
@@ -108,7 +108,7 @@ func transferPart(op context.Context, client *api.Client, target message.Target,
 
 ## 并发、恢复和失败语义
 
-断点续传由业务管理。业务保存上传计划、已确认分片和数据版本。恢复前检查临时地址及任务是否过期。
+要支持断点续传，应用需要保存上传计划、已确认的分片和数据版本。恢复前检查临时地址及任务是否过期。
 
 SDK 把服务端的并发与重试建议保留在 `UploadConfig`。业务自行实现底层调度时才会用到这些建议。失败时可沿[错误链](../../../logging/errors.md)识别预上传、存储 PUT、分片完成或合并阶段。
 
@@ -118,10 +118,10 @@ SDK 把服务端的并发与重试建议保留在 `UploadConfig`。业务自行�
 - `Size` 取正数，且与实际可读字节数一致。`Name` 不能为空。`Type` 指定媒体类别。
 - 协议规定 `MD5TenM` 使用文件前 **10002432 字节**计算 MD5，与 10 MiB 不同。
 - 官方分片索引从零开始。高层接口也接受从一开始的完整连续计划。确认时保留服务端的原始 `Index`。
-- 高层使用固定 64 KiB 哈希缓冲区和单个工作协程。遇到首个错误即停止。
-- SDK 不自动重试，也不持久化断点。调用返回后，SDK 不会在后台继续上传。
+- 高层接口用一个工作协程上传，计算哈希时使用固定大小的 64 KiB 缓冲区。遇到首个错误即停止。
+- SDK 不会自动重试或保存断点。要续传文件，请在应用中记录上传进度。
 - 取消上下文可中断网络操作，无法强行中断调用方阻塞的 `ReaderAt`。
-- 存储 PUT 不带机器人 Authorization 或 Cookie，并拒绝重定向。同步调用返回后，传输不再读取借用的读取器。
+- 存储 PUT 不带机器人 Authorization 或 Cookie，并拒绝重定向。同步调用返回后，SDK 不再从调用方提供的读取器读取数据。
 - 上传计划和预签名 URL 可能含授权信息。整体写入日志会暴露这些字段。
 - 合并等请求可能已在服务端成功，但本地解码失败。重发 POST 前先核对服务端结果。
 

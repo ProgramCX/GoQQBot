@@ -60,6 +60,64 @@ func TestListMembersEscapesCursorAndGroup(t *testing.T) {
 	}
 }
 
+func TestListAnnouncements(t *testing.T) {
+	const cursor = "a+/=&"
+	client := managementClient(t, func(r *http.Request) (int, string) {
+		if r.Method != http.MethodGet || r.URL.EscapedPath() != "/v2/groups/group%2Fid/announces" {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.EscapedPath())
+		}
+		if q := r.URL.Query(); q.Get("cursor") != cursor || q.Get("limit") != "50" {
+			t.Fatalf("unexpected pagination: %v", q)
+		}
+		return http.StatusOK, `{"announces":[{"type":"announcement","content":"测试正文","publish_time":"2026-12-15T02:00:00+08:00","pinned":true,"publisher_openid":"publisher","publisher_name":"发布人","read_count":2,"images":["https://example.test/announce.png"]}],"next_cursor":"next"}`
+	})
+	ctx := context.Background()
+	page, err := client.ListAnnouncements(ctx, "group/id", group.PageOptions{Cursor: cursor, Limit: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.NextCursor != "next" || len(page.Announces) != 1 {
+		t.Fatalf("unexpected announcement page: %+v", page)
+	}
+	item := page.Announces[0]
+	if item.Type != group.AnnouncementNotice || item.Content != "测试正文" || item.PublishTime != "2026-12-15T02:00:00+08:00" ||
+		!item.Pinned || item.ReadCount != 2 || item.PublisherOpenID != "publisher" || item.PublisherName != "发布人" ||
+		len(item.Images) != 1 || item.Images[0] != "https://example.test/announce.png" {
+		t.Fatalf("unexpected announcement fields: %+v", item)
+	}
+	if _, err := client.ListAnnouncements(ctx, "group/id", group.PageOptions{Limit: 51}); err == nil {
+		t.Fatal("accepted an out-of-range page limit")
+	}
+}
+
+func TestGroupInfoAndBotPermissions(t *testing.T) {
+	client := managementClient(t, func(r *http.Request) (int, string) {
+		switch r.URL.Path {
+		case "/v2/groups/group/info":
+			return http.StatusOK, `{"group_openid":"group","union_group_openid":"linked","owner_openid":"owner","owner_union_openid":"linked-owner"}`
+		case "/v2/groups/group/bot_state":
+			return http.StatusOK, `{"member_role":"admin","admin_permissions":[{"permission":"remove_member","group_authorized":true},{"permission":"at_all_members","group_authorized":false}]}`
+		default:
+			t.Fatalf("unexpected path: %s", r.URL.Path)
+			return 0, ""
+		}
+	})
+	ctx := context.Background()
+	info, err := client.GetInfo(ctx, "group")
+	if err != nil || info.UnionGroupOpenID != "linked" || info.OwnerOpenID != "owner" || info.OwnerUnionOpenID != "linked-owner" {
+		t.Fatalf("unexpected group info: %+v, %v", info, err)
+	}
+	state, err := client.GetBotStateDetails(ctx, "group")
+	if err != nil || len(state.AdminPermissions) != 2 || !state.AdminPermissions[0].GroupAuthorized ||
+		state.AdminPermissions[1].Permission != "at_all_members" || state.AdminPermissions[1].GroupAuthorized {
+		t.Fatalf("unexpected detailed bot state: %+v, %v", state, err)
+	}
+	legacy, err := client.GetBotState(ctx, "group")
+	if err != nil || *legacy != state.BotState || legacy.Role != "admin" {
+		t.Fatalf("unexpected legacy bot state: %+v, %v", legacy, err)
+	}
+}
+
 func TestRemoveMembersPreservesPartialBlacklistFailure(t *testing.T) {
 	client := managementClient(t, func(r *http.Request) (int, string) {
 		if r.Method != http.MethodPost || r.URL.Path != "/v2/groups/group/batch_remove_members" {

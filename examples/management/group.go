@@ -13,6 +13,12 @@ func registerGroup(ops map[string]operation, c *group.Client) {
 	add(ops, "group-bot-state", "group-openid", false, func(ctx context.Context, ids []string, _ noInput) (*group.BotState, error) {
 		return c.GetBotState(ctx, ids[0])
 	})
+	add(ops, "group-bot-state-details", "group-openid", false, func(ctx context.Context, ids []string, _ noInput) (*group.BotStateDetails, error) {
+		return c.GetBotStateDetails(ctx, ids[0])
+	})
+	add(ops, "group-announcements", "group-openid", false, func(ctx context.Context, ids []string, body group.PageOptions) (*group.AnnouncementPage, error) {
+		return c.ListAnnouncements(ctx, ids[0], body)
+	})
 	add(ops, "group-members", "group-openid", false, func(ctx context.Context, ids []string, body string) (*group.MemberPage, error) {
 		return c.ListMembers(ctx, ids[0], body)
 	})

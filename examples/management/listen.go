@@ -42,7 +42,7 @@ func readImage(path string) (*channel.LocalImage, error) {
 	return &channel.LocalImage{Filename: filepath.Base(path), Data: data}, nil
 }
 
-func listen(cfg config.Config, imagePath string, replies bool) error {
+func listen(cfg config.Config, imagePath string, replies bool, target checkInputs) error {
 	image, err := readImage(imagePath)
 	if err != nil {
 		return err
@@ -52,16 +52,33 @@ func listen(cfg config.Config, imagePath string, replies bool) error {
 		return err
 	}
 
+	suite := &groupSuite{target: target, imagePath: imagePath}
+	if replies {
+		suite.register(bot)
+	}
 	for _, event := range []message.EventId{message.GROUP_AT_MESSAGE_CREATE, message.GROUP_MESSAGE_CREATE} {
 		bot.OnMessage(event, func(c *types.Context) error {
 			m, err := c.Message()
 			if err != nil {
 				return err
 			}
-			log.Printf("%s group_openid=%q member_openid=%q", c.Payload.T, m.GroupOpenID, m.Author.MemberOpenID)
+			log.Printf("%s group_openid=%q member_openid=%q message_id=%q union_group_openid=%q nickname_present=%t avatar_present=%t",
+				c.Payload.T, m.GroupOpenID, m.Author.MemberOpenID, m.ID, m.UnionGroupOpenID, m.Author.MemberNickname != "", m.Author.Avatar != "")
 			return nil
 		})
+		if replies {
+			bot.OnCommand("sdk-group-recall-seed", event, recallSeed)
+		}
 	}
+	bot.OnMessage(message.C2C_MESSAGE_CREATE, func(c *types.Context) error {
+		m, err := c.Message()
+		if err != nil {
+			return err
+		}
+		log.Printf("%s c2c_user_openid=%q nickname_present=%t avatar_present=%t",
+			c.Payload.T, m.Author.UserOpenID, m.Author.Username != "", m.Author.Avatar != "")
+		return nil
+	})
 	commands := map[string]goqqrobot.Handler{
 		"sdk-ping":   func(c *types.Context) error { return c.ReplyText("频道消息收发正常。") },
 		"sdk-recall": recallReply,
@@ -69,6 +86,10 @@ func listen(cfg config.Config, imagePath string, replies bool) error {
 		"sdk-legacy": legacyReply,
 	}
 	if replies {
+		bot.OnCommand("sdk-menu-check", message.C2C_MESSAGE_CREATE, func(c *types.Context) error {
+			log.Print("收到菜单验收命令 sdk-menu-check")
+			return c.ReplyText("收到菜单验收命令。")
+		})
 		for name := range commands {
 			bot.OnCommand(name, message.C2C_MESSAGE_CREATE, func(c *types.Context) error {
 				log.Print("收到 C2C_MESSAGE_CREATE，当前会话是 QQ 单聊。")
@@ -103,7 +124,12 @@ func listen(cfg config.Config, imagePath string, replies bool) error {
 		}
 	}
 
-	observe(bot, (*types.Context).GroupMemberChange, message.GROUP_MEMBER_ADD, message.GROUP_MEMBER_REMOVE)
+	observeWith(bot, (*types.Context).GroupMemberChange, suite.recordEvent, message.GROUP_MEMBER_ADD, message.GROUP_MEMBER_REMOVE)
+	observeWith(bot, (*types.Context).GroupRobotChange, suite.recordEvent, message.GROUP_ADD_ROBOT, message.GROUP_DEL_ROBOT)
+	observeWith(bot, (*types.Context).GroupBotProactiveMsgChange, suite.recordEvent, message.GROUP_BOT_PROACTIVE_MSG_CHANGE)
+	observeWith(bot, (*types.Context).GroupBotRecvScopeChange, suite.recordEvent, message.GROUP_BOT_RECV_SCOPE_CHANGE)
+	observeWith(bot, (*types.Context).GroupMemberRoleChange, suite.recordEvent, message.GROUP_MEMBER_ROLE_CHANGE)
+	observeWith(bot, (*types.Context).GroupBotPermissionChange, suite.recordEvent, message.GROUP_BOT_PERMISSION_CHANGE)
 	observe(bot, (*types.Context).GuildChange, message.GUILD_CREATE, message.GUILD_UPDATE, message.GUILD_DELETE)
 	observe(bot, (*types.Context).SubchannelChange, message.CHANNEL_CREATE, message.CHANNEL_UPDATE, message.CHANNEL_DELETE)
 	observe(bot, (*types.Context).GuildMemberChange, message.GUILD_MEMBER_ADD, message.GUILD_MEMBER_UPDATE, message.GUILD_MEMBER_REMOVE)
@@ -177,6 +203,10 @@ func logAPIError(err *api.APIError) {
 }
 
 func observe[T any](bot *goqqrobot.Bot, decode func(*types.Context) (*T, error), events ...message.EventId) {
+	observeWith(bot, decode, nil, events...)
+}
+
+func observeWith[T any](bot *goqqrobot.Bot, decode func(*types.Context) (*T, error), record func(*types.Context, []byte), events ...message.EventId) {
 	for _, event := range events {
 		bot.OnEvent(event, func(c *types.Context) error {
 			value, err := decode(c)
@@ -188,6 +218,9 @@ func observe[T any](bot *goqqrobot.Bot, decode func(*types.Context) (*T, error),
 				return err
 			}
 			log.Printf("%s %s", c.Payload.T, data)
+			if record != nil {
+				record(c, data)
+			}
 			return nil
 		})
 	}

@@ -370,6 +370,8 @@ func TestRecallEscapesAndClassifiesPlatformErrors(t *testing.T) {
 		{message.SceneDirectMessage, 0, nil},
 		{message.SceneGroup, 40062003, ErrOperationDenied},
 		{message.SceneGroup, 40064004, ErrRecallWindowExpired},
+		{message.SceneGroup, 40064009, ErrRecalledByOtherMember},
+		{message.SceneGroup, 40064010, ErrAlreadyRecalled},
 		{message.SceneC2C, 40064004, ErrRecallWindowExpired},
 		{message.SceneDirectMessage, 40012010, ErrAPIAccessDenied},
 		{message.SceneChannel, 306004, ErrOperationDenied},

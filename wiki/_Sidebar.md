@@ -12,7 +12,7 @@
 - [运行与关闭](getting-started/lifecycle.md)
 - [创建第一个机器人](getting-started/quick-start.md)
 - [事件订阅与通知](getting-started/events/README.md)
-  - [注册命令与普通消息处理函数](getting-started/events/routing.md)
+  - [为命令和普通消息注册处理函数](getting-started/events/routing.md)
   - [通过 Webhook 接收事件](getting-started/events/webhook.md)
   - [通过 WebSocket 接收事件](getting-started/events/websocket.md)
 
@@ -22,7 +22,7 @@
 - [消息收发](server-api/messages/README.md)
   - [Markdown 图片素材管理](server-api/messages/material-management.md)
   - [引用与撤回消息](server-api/messages/reference-and-recall.md)
-  - [读取图片、表情、卡片与转发](server-api/messages/rich-content.md)
+  - [读取图片、表情、卡片和转发消息](server-api/messages/rich-content.md)
   - [流式发送单聊消息](server-api/messages/streaming.md)
   - [单聊消息](server-api/messages/c2c/README.md)
     - [接收单聊消息](server-api/messages/c2c/receive.md)
@@ -32,7 +32,7 @@
     - [发送群聊消息](server-api/messages/group/send.md)
   - [频道消息](server-api/messages/channel/README.md)
     - [发送及撤回频道消息](server-api/messages/channel/messages.md)
-    - [添加和读取频道表情表态](server-api/messages/channel/reactions.md)
+    - [添加和查询频道消息的表情表态](server-api/messages/channel/reactions.md)
   - [消息类型](server-api/messages/types/README.md)
     - [使用 ARK 模板](server-api/messages/types/ark.md)
     - [发送图文卡片](server-api/messages/types/cards.md)
@@ -61,7 +61,7 @@
 
 - [日志与错误处理](logging/README.md)
 - [处理错误与 panic](logging/errors.md)
-- [如何写入日志文件](logging/write-log.md)
+- [将日志写入文件](logging/write-log.md)
 
 ## 业务接入与扩展
 
@@ -72,7 +72,7 @@
 
 ## 示例与验收
 
-- [示例程序与人工验收](examples/README.md)
+- [运行示例程序并手动验收](examples/README.md)
 
 ## 参考
 

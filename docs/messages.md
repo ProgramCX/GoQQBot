@@ -128,6 +128,8 @@ _ = referenceIndex
 
 Context 只能使用指针传递，第一次使用后不可复制。公共字段和事件载荷在处理期间应保持只读。
 一个 Context 的序号只管理新回复 API；不要在同一消息的回复中混用固定 msg_seq 的旧接口。
+
+群消息可用 `ctx.SendPrivateReply(ctx.RequestContext(), userOpenID, outgoing)` 私聊回复发送者，和群内回复共用当前 Context 的序号。QQ 检查好友关系、群消息回复时限和共用配额。[群消息私聊回复](../wiki/server-api/messages/group/send.md#私聊回复群消息的发送者)
 重复投递或进程重启产生的新 Context 不是跨进程去重机制，业务幂等仍由应用处理。
 
 ## 消息引用与图片校验

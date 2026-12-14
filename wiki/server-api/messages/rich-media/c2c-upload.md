@@ -1,6 +1,6 @@
 # 单聊富媒体上传
 
-在单聊里回复图片，可以先用 `ctx.UploadMedia` 上传，再把上传结果交给 `ctx.Reply`。SDK 会从收到的事件里找到用户和会话。下面的例子由业务传入图片 URL。
+在单聊里回复图片，可以先用 `ctx.UploadMedia` 上传，再把上传结果交给 `ctx.Reply`。SDK 会根据收到的事件确定用户和会话。以下代码中的图片 URL 由应用传入。
 
 ```go
 package guide
@@ -35,9 +35,9 @@ func replyImageURL(ctx *types.Context, imageURL string) error {
 
 | 字段 | 说明 |
 | --- | --- |
-| `FileType` | 图片、视频、语音或文件，使用对应 `FileType` 常量 |
-| `URL` | 平台下载的 HTTP(S) 地址。从 URL、`UploadID`、`FileData` 中三选一。 |
-| `SrvSendMsg` | 默认为 `false`。设为 `true` 请求直接发送主动消息（proactive message）。 |
+| `FileType` | 根据图片、视频、语音或文件类型，选择对应的 `FileType` 常量 |
+| `URL` | 供 QQ 下载文件的 HTTP(S) 地址。从 URL、`UploadID`、`FileData` 中三选一。 |
+| `SrvSendMsg` | 默认为 `false`。设为 `true` 时，请求 QQ 直接发送主动消息（proactive message）。 |
 | `FileName` | 用 `UploadID` 或 `FileData` 时填写。URL 模式无需自行推断远端文件名。 |
 
 
@@ -46,7 +46,7 @@ func replyImageURL(ctx *types.Context, imageURL string) error {
 
 ## 脱离消息处理器调用
 
-在后台服务里，也可以用 API 客户端上传。指定会话目标就行，无需把路由器或 SDK 的 `Context` 传给服务。何时发送由业务决定。
+在后台服务里，也可以用 API 客户端上传。指定目标会话即可，无需把路由器或 SDK 的 `Context` 传给服务。
 
 ```go
 package guide
@@ -79,10 +79,10 @@ func uploadUserVideo(op context.Context, client *api.Client, userOpenID, videoUR
 
 ## 注意事项
 
-- 将未经验证的地址交给平台，会触发对用户指定地址的下载。
-- SDK 只检查 URL 格式。QQ 需要能访问并下载这个地址。如果下载超时，或文件格式、审核不符合要求，平台可能拒绝请求。
+- 请先验证用户提供的 URL，QQ 会直接从你提交的地址下载文件。
+- SDK 只检查 URL 格式。QQ 服务器需要能访问该地址并下载文件。如果下载超时，或文件格式、审核不符合要求，平台可能拒绝请求。
 - 本机路径无法作为公网 URL 上传。URL 上传失败后，SDK 不会自动下载文件或改走本地上传。
-- 如果上传返回了结果但 `err` 也有值，HTTP 请求可能已经成功，只是 SDK 没能读出响应。再次提交前先核对平台是否已创建任务或发送主动消息。直接重发可能产生重复。SDK 不自动重试 POST。
+- 如果上传方法返回了结果，同时 `err` 也有值，HTTP 请求可能已经成功，只是 SDK 没能读出响应。再次提交前先核对平台是否已创建任务或发送主动消息。直接重发可能产生重复。SDK 不自动重试 POST。
 
 ## 另请参阅
 

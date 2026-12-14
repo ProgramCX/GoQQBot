@@ -8,19 +8,19 @@
 
 `channel.Client` 提供频道、子频道、成员、身份组、权限和内容管理方法，也可用于[频道消息](../messages/channel/README.md)。
 
-| 官方模块 | 本地说明 | 当前状态 |
+| 官方模块 | 使用指南 | 支持的操作 |
 | --- | --- | --- |
-| 频道和子频道资料 | [资料查询与子频道管理](guilds-and-channels.md) | 频道列表、详情和子频道增删改查 |
-| 成员、身份组与权限 | [成员和权限](members-and-permissions.md) | 列表、详情、禁言及权限管理 |
+| 频道和子频道资料 | [资料查询与子频道管理](guilds-and-channels.md) | 查询频道列表和详情，创建、删除、修改和查询子频道 |
+| 成员、身份组与权限 | [成员和权限](members-and-permissions.md) | 查询成员列表和详情，设置禁言并管理权限 |
 | 公告、精华、日程、帖子、音频 | [内容管理](content.md) | 公告、精华、日程、帖子、音频控制及上下麦 |
-| 子频道消息、频道私信 | [频道消息](../messages/channel/messages.md) | 创建会话、发送和撤回 |
-| 消息表态 | [添加、删除和查询表态](../messages/channel/reactions.md) | 添加、删除和分页查询 |
+| 子频道消息、频道私信 | [频道消息](../messages/channel/messages.md) | 创建会话、发送消息和撤回消息 |
+| 消息表态 | [添加、删除和查询表态](../messages/channel/reactions.md) | 添加、删除和分页查询表态 |
 
 ## 配置事件订阅
 
 ### 使用 WebSocket
 
-将所需条目合并到 `config.yaml` 现有的 `connection.websocket.intents` 列表，保留其他业务订阅。保存后重启机器人。
+将需要的订阅项添加到 `config.yaml` 现有的 `connection.websocket.intents` 列表中，保留已有的其他订阅。保存配置后重启机器人。
 
 ```yaml
 connection:
@@ -31,11 +31,11 @@ connection:
       - GUILD_MEMBERS
 ```
 
-[全部 Intent 与下属事件](../../getting-started/events/intents.md)
+[各 Intent 对应的事件](../../getting-started/events/intents.md)
 
 ### 使用 Webhook
 
-在 QQ 机器人运营与管理后台选择 **开发设置 → 事件订阅与回调**。将接入方式设为 **Webhook**。在 **接收事件配置** 选择 **部分接收**，按事件标识勾选`GUILD_CREATE`、`GUILD_UPDATE`、`GUILD_DELETE`、`CHANNEL_CREATE`、`CHANNEL_UPDATE`、`CHANNEL_DELETE`，以及需要处理的 `GUILD_MEMBER_ADD`、`GUILD_MEMBER_UPDATE`、`GUILD_MEMBER_REMOVE`。保存设置。已选 **全部接收** 时，无需逐项勾选。
+打开 QQ 机器人运营与管理后台的 **开发设置 → 事件订阅与回调**，将接入方式设为 **Webhook**。在 **接收事件配置** 中选择 **部分接收**，按事件标识勾选 `GUILD_CREATE`、`GUILD_UPDATE`、`GUILD_DELETE`、`CHANNEL_CREATE`、`CHANNEL_UPDATE`、`CHANNEL_DELETE`，以及需要处理的 `GUILD_MEMBER_ADD`、`GUILD_MEMBER_UPDATE`、`GUILD_MEMBER_REMOVE`，然后保存设置。如果已选择 **全部接收**，可以跳过逐项勾选这一步。
 
 [QQ 机器人运营与管理后台](https://q.qq.com/qqbot/dashboard/) · [配置 HTTPS 回调](../../getting-started/events/webhook.md)
 
@@ -48,7 +48,7 @@ connection:
 ## 注意事项
 
 - QQ 群聊的 `group_openid` 无法代替频道、子频道或频道私信标识。
-- `GUILDS` 等 intent 控制[事件订阅](../../getting-started/events/README.md)。注册后可通过 `ctx.GuildChange()`、`ctx.SubchannelChange()` 和 `ctx.GuildMemberChange()` 读取相应事件。平台另外检查频道管理接口权限。
+- `GUILDS` 等 intent 控制[事件订阅](../../getting-started/events/README.md)。注册后可通过 `ctx.GuildChange()`、`ctx.SubchannelChange()` 和 `ctx.GuildMemberChange()` 读取相应事件。调用频道管理接口时，QQ 会单独检查相应的权限。
 
 ## 另请参阅
 

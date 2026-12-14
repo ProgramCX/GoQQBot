@@ -55,7 +55,7 @@ func TestMaterialMenuButtonsAndLifecycleInBothScenes(t *testing.T) {
 					actions = append(actions, strings.TrimPrefix(b.Action.Data, "/"))
 				}
 			}
-			if len(actions) != 5 {
+			if len(actions) != 6 {
 				t.Fatal("missing material buttons")
 			}
 			prepares, completes, deletes, lists, sends := 0, 0, 0, 0, 0
@@ -97,6 +97,11 @@ func TestMaterialMenuButtonsAndLifecycleInBothScenes(t *testing.T) {
 					if strings.Contains(body.Markdown.Content, "qqbot-media://") && !strings.Contains(body.Markdown.Content, "#1px #1px") {
 						t.Fatal("upload/reuse reply lost detected PNG dimensions")
 					}
+					if strings.Contains(body.Markdown.Content, "## A 带尺寸") &&
+						(strings.Count(body.Markdown.Content, "qqbot-media://image/v1/reference") != 2 ||
+							strings.Count(body.Markdown.Content, "#1px #1px") != 1) {
+						t.Fatal("comparison must render the same image once with dimensions and once without")
+					}
 					text = `{"id":"sent","timestamp":"2026-11-03T23:00:00+08:00"}`
 				default:
 					t.Fatalf("unexpected endpoint: %s", r.URL.Path)
@@ -127,7 +132,7 @@ func TestMaterialMenuButtonsAndLifecycleInBothScenes(t *testing.T) {
 					t.Fatalf("button has no handler: %s", command)
 				}
 			}
-			if prepares != 1 || completes != 1 || lists != 1 || deletes != 1 || sends != 6 {
+			if prepares != 1 || completes != 1 || lists != 1 || deletes != 1 || sends != 7 {
 				t.Fatalf("lifecycle mismatch: prepare=%d complete=%d list=%d delete=%d send=%d", prepares, completes, lists, deletes, sends)
 			}
 			if demo.current() != nil {

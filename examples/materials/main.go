@@ -43,6 +43,7 @@ func (d *materialDemo) cases() []demoCase {
 	return []demoCase{
 		{"material-upload", "上传并展示", d.upload},
 		{"material-reuse", "复用当前素材", d.reuse},
+		{"material-compare", "尺寸对照", d.compareDimensions},
 		{"material-list", "查询素材首页", d.list},
 		{"material-delete", "删除当前素材", d.delete},
 		{"material-received", "接收结构说明", func(c *types.Context) error {
@@ -81,6 +82,24 @@ func (d *materialDemo) reuse(c *types.Context) error {
 		return c.ReplyText("请先上传一张素材。本示例只在内存中记住当前素材；业务系统可保存 image_id 和引用 URL。")
 	}
 	return c.Reply(image.Markdown("再次引用同一素材"))
+}
+
+func (d *materialDemo) compareDimensions(c *types.Context) error {
+	image := d.current()
+	if image == nil || image.Width <= 0 || image.Height <= 0 {
+		return c.ReplyText("请先用 /material-upload 上传可读取尺寸的 JPEG、PNG 或 GIF。")
+	}
+	sized, err := image.MarkdownText("A 带尺寸")
+	if err != nil {
+		return err
+	}
+	withoutDimensions := *image
+	withoutDimensions.Width, withoutDimensions.Height = 0, 0
+	unsized, err := withoutDimensions.MarkdownText("B 无尺寸")
+	if err != nil {
+		return err
+	}
+	return c.Reply(message.Markdown(fmt.Sprintf("## A 带尺寸（%d × %d）\n\n%s\n\n## B 无尺寸\n\n%s", image.Width, image.Height, sized, unsized)))
 }
 
 func (d *materialDemo) list(c *types.Context) error {

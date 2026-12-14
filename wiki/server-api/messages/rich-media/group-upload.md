@@ -1,8 +1,8 @@
 # 上传群聊富媒体
 
-群聊和单聊都可以用 `ctx.UploadMedia` 上传文件。群聊时，SDK 会从事件里读取 `group_openid`，并拼好请求路径。
+群聊和单聊都可以用 `ctx.UploadMedia` 上传文件。群聊时，SDK 会从事件里读取 `group_openid`，并据此生成请求路径。
 
-下面的函数发送群聊文件。`fileURL` 由业务提供。`FileTypeFile` 按普通文件上传，不要求平台识别为可播放视频。
+下面的函数发送群聊文件。`fileURL` 由业务提供。`FileTypeFile` 按普通文件上传，无需 QQ 将它识别为可播放的视频。
 
 ```go
 package guide
@@ -33,7 +33,7 @@ func replyGroupFile(ctx *types.Context, fileURL string) error {
 
 ## 业务服务中上传
 
-指定 `message.SceneGroup` 和群 OpenID 即可上传。后台任务也能直接上传，省去构造 `Context` 的步骤。上传结果可以保存下来，也可以接着用于发送。
+指定 `message.SceneGroup` 和群 OpenID 即可上传。后台任务可以直接上传文件，无需构造 `Context`。上传结果既可以保存起来，也可以立即用于发送消息。
 
 ```go
 package guide
@@ -62,21 +62,21 @@ func uploadGroupVoice(op context.Context, client *api.Client, groupOpenID, voice
 
 字段与 [单聊上传](c2c-upload.md) 相同。
 
-- `FileType` 使用平台类型 1..4。
+- `FileType` 使用 QQ 定义的文件类型编号 1 至 4。
 - `URL`、`UploadID`、`FileData` 三选一。
 - `SrvSendMsg` 默认 false。
 
 上传默认不占用被动消息（passive message）的回复序号。随后发送时，`Context` 正常分配 `msg_seq`。
 
-本地文件推荐 [分片上传](multipart-upload.md)。群聊与单聊共用上传实现。预上传、分片完成和合并各用目标会话的接口。
+本地文件推荐 [分片上传](multipart-upload.md)。群聊与单聊共用上传实现。预上传、确认分片和合并文件时，SDK 都会调用目标会话对应的接口。
 
 ## 注意事项
 
-- 群内是否需要艾特机器人，由平台订阅及权限决定。上传接口不改变接收条件。
+- 群成员是否需要 @机器人才能触发消息事件，取决于机器人的权限和事件订阅。
 - `Target.ID` 使用当前机器人的平台群 OpenID。普通群号码不适用。
 - `file_info` 用于当前机器人和会话。`file_uuid` 不能代替 `file_info`。
 - 文件由 QQ 服务器从 URL 下载。即使本机浏览器能打开地址，QQ 也可能下载失败。
-- 平台超时或下载失败时，结合错误码、下载来源和 trace 排查。SDK 不猜测未公开错误码对应的权限或格式问题。SDK 也不自动切换上传方式。
+- 如果 QQ 下载失败或请求超时，请结合错误码、下载地址和 trace 排查。要改用其他上传方式，请调用相应的上传方法。
 
 ## 另请参阅
 

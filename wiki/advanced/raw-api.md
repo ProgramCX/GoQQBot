@@ -2,9 +2,9 @@
 
 SDK 还没有专用方法时，后台服务可以用 `api.Client` 直接请求 QQ。这个客户端可以单独使用，不用先连 WebSocket 或启动 Webhook。`Get`、`Post`、`Put`、`Delete` 和 `Request` 用的是同一套令牌和错误处理逻辑。
 
-## 明确路径、方法和响应模型
+## 指定请求路径、HTTP 方法和响应格式
 
-下面的函数查询[机器人详情](../server-api/robot/README.md)，把 QQ 返回的 JSON 交给你。需要哪些字段，就解析哪些字段。
+下面的函数查询[机器人详情](../server-api/robot/README.md)，直接返回 QQ 提供的 JSON。你可以只解析需要的字段。
 
 ```go
 package guide
@@ -26,13 +26,13 @@ func ReadBot(ctx context.Context, client *api.Client) (json.RawMessage, error) {
 }
 ```
 
-| 参数 | 约定 |
+| 参数 | 填写方式 |
 | --- | --- |
 | `ctx` | 传入有效上下文，建议设置截止时间 |
 | `method` | 使用 `http.MethodGet` 等标准方法常量。PATCH 通过 `Request` 调用。 |
 | `path` | 官方 API 相对路径，如 `/users/@me` |
-| `body` | SDK 将非 nil 的值编码为 JSON。GET 通常传 nil。 |
-| 返回正文 | 可在自己的程序里解析或保存 |
+| `body` | SDK 将不为 nil 的参数编码为 JSON。GET 通常传 nil。 |
+| 响应正文 | 由调用程序解析或保存 |
 
 把 ID 拼进路径之前，用 `url.PathEscape` 转义。游标等查询参数用 `url.Values.Encode` 编码。
 
@@ -68,11 +68,11 @@ func ReplyRawCard(ctx *types.Context) error {
 ## 注意事项
 
 - `path` 只接收相对路径。直接拼接不可信游标可能改变查询参数。
-- `Client.Request` 会读完整个响应正文。调用时选择响应大小可预期的官方 JSON 接口。下载任意文件可能占用大量内存。
+- `Client.Request` 会读完整个响应正文。适合调用能预估响应大小的官方 JSON 接口。下载任意文件可能占用大量内存。
 - 完整记录敏感事件或签名 URL 会泄露敏感数据。
-- 翻页、补字段和重试都由你的程序决定。如果只是在解析响应时出错，QQ 可能已经处理了 POST。重发前先查这次操作是否成功。
-- 已知消息类型仍校验字段和场景。权限检查同样适用。
-- `msg_id`、`event_id`、`msg_seq`、`is_wakeup` 由对应的发送方法填写，通过 `WithField` 改不了。
+- 解析响应失败时，QQ 可能已经处理了 POST。重发前先查这次操作是否成功。
+- 对于已支持的消息类型，SDK 仍会校验字段和使用场景，也会检查权限。
+- `msg_id`、`event_id`、`msg_seq`、`is_wakeup` 由对应的发送方法填写，通过 `WithField` 无法覆盖这些字段。
 
 ## 另请参阅
 

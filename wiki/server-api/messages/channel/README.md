@@ -6,7 +6,7 @@
 
 ### 使用 WebSocket
 
-将所需条目合并到 `config.yaml` 现有的 `connection.websocket.intents` 列表，保留其他业务订阅。保存后重启机器人。
+将需要的订阅项添加到 `config.yaml` 现有的 `connection.websocket.intents` 列表中，保留已有的其他订阅。保存配置后重启机器人。
 
 ```yaml
 connection:
@@ -17,17 +17,17 @@ connection:
       - DIRECT_MESSAGE
 ```
 
-[全部 Intent 与下属事件](../../../getting-started/events/intents.md)
+[各 Intent 对应的事件](../../../getting-started/events/intents.md)
 
 ### 使用 Webhook
 
-在 QQ 机器人运营与管理后台选择 **开发设置 → 事件订阅与回调**。将接入方式设为 **Webhook**。在 **接收事件配置** 选择 **部分接收**，按事件标识勾选`AT_MESSAGE_CREATE`（子频道 @机器人）和 `DIRECT_MESSAGE_CREATE`（频道私信），按实际场景勾选。保存设置。已选 **全部接收** 时，无需逐项勾选。
+打开 QQ 机器人运营与管理后台的 **开发设置 → 事件订阅与回调**，将接入方式设为 **Webhook**。在 **接收事件配置** 中选择 **部分接收**，根据需要勾选 `AT_MESSAGE_CREATE`（子频道 @机器人）和 `DIRECT_MESSAGE_CREATE`（频道私信），然后保存设置。如果已选择 **全部接收**，可以跳过逐项勾选这一步。
 
 [QQ 机器人运营与管理后台](https://q.qq.com/qqbot/dashboard/) · [配置 HTTPS 回调](../../../getting-started/events/webhook.md)
 
 ## 接收并回复频道 @消息
 
-在机器人运行前注册以下函数。通过 WebSocket 订阅频道 @消息时选择 `PUBLIC_GUILD_MESSAGES`。频道私信选择 `DIRECT_MESSAGE`。
+启动机器人前，请注册以下处理函数。通过 WebSocket 订阅频道 @消息时选择 `PUBLIC_GUILD_MESSAGES`。频道私信选择 `DIRECT_MESSAGE`。
 
 ```go
 package guide
@@ -50,9 +50,9 @@ func RegisterChannel(bot *goqqrobot.Bot) {
 
 ## ID 的区别
 
-`ctx.Reply` 根据当前事件选择目标。各场景的标识见下表。
+`ctx.Reply` 会根据当前事件确定回复对象。下表列出了不同会话使用的标识。
 
-| 场景 | `message.Scene` | 发送目标 |
+| 会话类型 | `message.Scene` | 发送时使用的标识 |
 | --- | --- | --- |
 | 子频道消息 | `SceneChannel` | `channel_id` |
 | 频道私信 | `SceneDirectMessage` | 私信会话的 `guild_id` |
@@ -64,7 +64,7 @@ func RegisterChannel(bot *goqqrobot.Bot) {
 
 ## 注意事项
 
-- 订阅仍需匹配平台开放的权限。换成 `MESSAGE_CREATE` 不会开通全量消息权限。
+- 请按 QQ 已授予的权限订阅事件。仅将订阅改为 `MESSAGE_CREATE` 无法取得接收全量消息的权限。
 - 频道消息和私信与 QQ 群聊、单聊使用不同 ID 和权限。频道本身的 ID 无法替代频道私信会话的 `guild_id`。
 - 发送频道私信前，可用 `CreateDirectSession` 与同一频道内的成员建立会话。频道资料、权限和内容操作见[频道管理](../../channel-management/README.md)。
 

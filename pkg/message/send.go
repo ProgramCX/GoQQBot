@@ -138,6 +138,10 @@ func (e GroupEventId) Valid() bool {
 		GroupEventId(GROUP_DEL_ROBOT),
 		GroupEventId(GROUP_MSG_RECEIVE),
 		GroupEventId(GROUP_MSG_REJECT),
+		GroupEventId(GROUP_BOT_PROACTIVE_MSG_CHANGE),
+		GroupEventId(GROUP_BOT_RECV_SCOPE_CHANGE),
+		GroupEventId(GROUP_MEMBER_ROLE_CHANGE),
+		GroupEventId(GROUP_BOT_PERMISSION_CHANGE),
 		GroupEventId(SUBSCRIBE_MESSAGE_STATUS):
 		return true
 	default:

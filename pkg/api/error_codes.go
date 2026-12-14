@@ -7,6 +7,8 @@ const (
 	codeLegacyAPIAccessDenied = 11253
 	codeOperationDenied       = 40062003
 	codeRecallWindowExpired   = 40064004
+	codeRecalledByOtherMember = 40064009
+	codeAlreadyRecalled       = 40064010
 	codeChannelRecallDenied   = 306004
 	codeInvalidParameters     = 40061001
 	codeInvalidMessageID      = 40061002
@@ -25,6 +27,10 @@ var (
 	ErrOperationDenied = errors.New("QQ operation permission denied")
 	// ErrRecallWindowExpired 表示已超过 QQ 允许的消息撤回时限。
 	ErrRecallWindowExpired = errors.New("QQ message recall window expired")
+	// ErrRecalledByOtherMember 表示群消息已被其他成员撤回。
+	ErrRecalledByOtherMember = errors.New("QQ group message was recalled by another member")
+	// ErrAlreadyRecalled 表示当前机器人已经撤回该群消息。
+	ErrAlreadyRecalled = errors.New("QQ group message was already recalled by this bot")
 	// ErrInvalidAPIParameters 表示 QQ 拒绝了请求参数。
 	ErrInvalidAPIParameters = errors.New("QQ request parameters are invalid")
 	// ErrInvalidMessageID 表示 QQ 拒绝了请求中的消息 ID。
@@ -49,6 +55,10 @@ func (e *APIError) Is(target error) bool {
 		return target == ErrOperationDenied
 	case codeRecallWindowExpired:
 		return target == ErrRecallWindowExpired
+	case codeRecalledByOtherMember:
+		return target == ErrRecalledByOtherMember
+	case codeAlreadyRecalled:
+		return target == ErrAlreadyRecalled
 	case codeInvalidParameters, codeChannelRecallInvalid:
 		return target == ErrInvalidAPIParameters
 	case codeInvalidMessageID, codeChannelRecallBadID:

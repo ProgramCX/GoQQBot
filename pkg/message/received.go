@@ -23,20 +23,22 @@ var ErrInvalidReceived = errors.New("invalid received message")
 // Raw and MessageScene may contain platform authorization data; do not log them indiscriminately.
 // Raw 和 MessageScene 可能包含平台授权数据，不得随意记录。
 type Received struct {
-	EventType    EventId              `json:"-"`
-	ID           string               `json:"id"`
-	Content      string               `json:"content"`
-	Timestamp    string               `json:"timestamp"`
-	MessageType  int                  `json:"message_type"`
-	Author       ReceivedAuthor       `json:"author"`
-	GroupOpenID  string               `json:"group_openid,omitempty"`
-	ChannelID    string               `json:"channel_id,omitempty"`
-	GuildID      string               `json:"guild_id,omitempty"`
-	Attachments  []ReceivedAttachment `json:"attachments,omitempty"`
-	Mentions     []ReceivedAuthor     `json:"mentions,omitempty"`
-	MessageScene *ReceivedScene       `json:"message_scene,omitempty"`
-	ArkData      json.RawMessage      `json:"ark_data,omitempty"`
-	Elements     []json.RawMessage    `json:"msg_elements,omitempty"`
+	EventType   EventId        `json:"-"`
+	ID          string         `json:"id"`
+	Content     string         `json:"content"`
+	Timestamp   string         `json:"timestamp"`
+	MessageType int            `json:"message_type"`
+	Author      ReceivedAuthor `json:"author"`
+	GroupOpenID string         `json:"group_openid,omitempty"`
+	// UnionGroupOpenID 仅在绑定第三方应用时由 QQ 提供。
+	UnionGroupOpenID string               `json:"union_group_openid,omitempty"`
+	ChannelID        string               `json:"channel_id,omitempty"`
+	GuildID          string               `json:"guild_id,omitempty"`
+	Attachments      []ReceivedAttachment `json:"attachments,omitempty"`
+	Mentions         []ReceivedAuthor     `json:"mentions,omitempty"`
+	MessageScene     *ReceivedScene       `json:"message_scene,omitempty"`
+	ArkData          json.RawMessage      `json:"ark_data,omitempty"`
+	Elements         []json.RawMessage    `json:"msg_elements,omitempty"`
 	// ARK and MsgElements are typed snapshots of ArkData and Elements. Raw fields remain for compatibility.
 	// ARK 和 MsgElements 是 ArkData 和 Elements 的类型化快照，原始字段保留以保持兼容。
 	ARK         *ARKData        `json:"-"`
@@ -79,6 +81,7 @@ type ReceivedAuthor struct {
 	UserOpenID       string `json:"user_openid,omitempty"`
 	MemberOpenID     string `json:"member_openid,omitempty"`
 	MemberRole       string `json:"member_role,omitempty"`
+	MemberNickname   string `json:"member_nickname,omitempty"`
 	UnionOpenID      string `json:"union_openid,omitempty"`
 	UnionUserAccount string `json:"union_user_account,omitempty"`
 }

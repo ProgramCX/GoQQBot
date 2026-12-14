@@ -12,9 +12,6 @@ import (
 	"time"
 
 	"github.com/ProgramCX/GoQQBot/pkg/api"
-	"github.com/ProgramCX/GoQQBot/pkg/api/channel"
-	"github.com/ProgramCX/GoQQBot/pkg/api/group"
-	"github.com/ProgramCX/GoQQBot/pkg/api/robot"
 	"github.com/ProgramCX/GoQQBot/pkg/config"
 )
 
@@ -27,6 +24,7 @@ type checkInputs struct {
 	ForumChannelID    string `json:"forum_channel_id"`
 	ScheduleChannelID string `json:"schedule_channel_id"`
 	UserID            string `json:"user_id"`
+	C2CUserOpenID     string `json:"c2c_user_openid"`
 	RoleID            string `json:"role_id"`
 	MessageID         string `json:"message_id"`
 	ScheduleID        string `json:"schedule_id"`
@@ -43,26 +41,34 @@ type checkResult struct {
 	Reason    string `json:"reason,omitempty"`
 }
 
-func runChecks(configPath, inputPath string) error {
+func readCheckInputs(inputPath string) (checkInputs, error) {
+	var input checkInputs
 	raw, err := os.ReadFile(inputPath)
 	if err != nil {
-		return err
+		return input, err
 	}
 	decoder := json.NewDecoder(strings.NewReader(strings.TrimPrefix(string(raw), "\ufeff")))
 	decoder.DisallowUnknownFields()
-	var input checkInputs
 	if err := decoder.Decode(&input); err != nil {
-		return fmt.Errorf("读取验收参数: %w", err)
+		return input, fmt.Errorf("读取验收参数: %w", err)
+	}
+	if !json.Valid([]byte(strings.TrimPrefix(string(raw), "\ufeff"))) {
+		return input, errors.New("验收参数文件应包含一个 JSON 值")
+	}
+	return input, nil
+}
+
+func runChecks(configPath, inputPath string) error {
+	input, err := readCheckInputs(inputPath)
+	if err != nil {
+		return err
 	}
 	cfg, err := config.LoadConfig(configPath)
 	if err != nil {
 		return err
 	}
 	client := api.NewClient(cfg.Bot.AppId, cfg.Bot.AppSecret)
-	ops := make(map[string]operation)
-	registerGroup(ops, group.NewClient(client))
-	registerChannel(ops, channel.NewClient(client))
-	registerRobot(ops, robot.NewClient(client))
+	ops := operations(client)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
@@ -105,7 +111,8 @@ func checkOperation(ctx context.Context, name string, op operation, input checkI
 	result.Status = "fail"
 	var apiErr *api.APIError
 	if errors.As(err, &apiErr) {
-		if errors.Is(err, api.ErrAPIAccessDenied) || errors.Is(err, api.ErrOperationDenied) {
+		if errors.Is(err, api.ErrAPIAccessDenied) || errors.Is(err, api.ErrOperationDenied) ||
+			(name == "c2c-user-info" && apiErr.Code == 40184001) {
 			result.Status = "permission_blocked"
 		}
 		result.HTTP = apiErr.StatusCode
@@ -132,7 +139,8 @@ func (input checkInputs) arguments(name, spec string) ([]string, string) {
 	values := map[string]string{
 		"group-openid": input.GroupOpenID, "member-openid": input.MemberOpenID,
 		"guild-id": input.GuildID, "channel-id": channelID, "user-id": input.UserID,
-		"role-id": input.RoleID, "message-id": input.MessageID, "emoji-id": "203",
+		"c2c-user-openid": input.C2CUserOpenID,
+		"role-id":         input.RoleID, "message-id": input.MessageID, "emoji-id": "203",
 		"schedule-id": input.ScheduleID, "thread-id": input.ThreadID,
 		"scope": "c2c", "panel-id": input.PanelID,
 	}

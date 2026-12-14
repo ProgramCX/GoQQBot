@@ -18,6 +18,22 @@ func response(body string) *http.Response {
 	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}
 }
 
+func TestGetUserInfo(t *testing.T) {
+	client := NewClient("test", "secret", WithHTTPClient(&http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path == "/app/getAppAccessToken" {
+			return response(`{"access_token":"token","expires_in":7200}`), nil
+		}
+		if r.Method != http.MethodGet || r.URL.EscapedPath() != "/v2/users/user%2Fid/info" || r.Header.Get("Authorization") != "QQBot token" {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.EscapedPath())
+		}
+		return response(`{"union_openid":"linked","username":"昵称","avatar":"https://example.test/avatar","allow_proactive_msg":true}`), nil
+	})}))
+	info, err := client.GetUserInfo(context.Background(), "user/id")
+	if err != nil || info.UnionOpenID != "linked" || info.Username != "昵称" || info.Avatar == "" || !info.AllowProactiveMsg {
+		t.Fatalf("unexpected user info: %+v, %v", info, err)
+	}
+}
+
 func TestTokenTypesConcurrentCacheAndGateway(t *testing.T) {
 	for _, expiry := range []string{`7200`, `"7200"`} {
 		t.Run(expiry, func(t *testing.T) {

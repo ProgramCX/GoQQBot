@@ -27,8 +27,9 @@ type CommonReceiveMessage struct {
 
 type GroupReceiveMessage struct {
 	CommonReceiveMessage
-	Author      MemberAuthor `json:"author"`
-	GroupOpenid string       `json:"group_openid"`
+	Author           MemberAuthor `json:"author"`
+	GroupOpenid      string       `json:"group_openid"`
+	UnionGroupOpenID string       `json:"union_group_openid,omitempty"`
 }
 
 type PrivateReceiveMessage struct {
@@ -38,10 +39,15 @@ type PrivateReceiveMessage struct {
 
 type UserAuthor struct {
 	UserOpenid string `json:"user_openid"`
+	Username   string `json:"username,omitempty"`
+	Avatar     string `json:"avatar,omitempty"`
 }
 
 type MemberAuthor struct {
-	MemberOpenid string `json:"member_openid"`
+	MemberOpenid   string `json:"member_openid"`
+	Username       string `json:"username,omitempty"`
+	Avatar         string `json:"avatar,omitempty"`
+	MemberNickname string `json:"member_nickname,omitempty"`
 }
 
 type Attachment struct {

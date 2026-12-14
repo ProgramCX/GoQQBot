@@ -45,7 +45,7 @@ func run() error {
 }
 ```
 
-`os.O_APPEND` 保留已有日志，启动时不会截断文件。只写文件时，将 `io.MultiWriter(file, os.Stdout)` 改为 `file`。业务代码也可使用同一个 `logger`。为 Bot 设置日志器不会修改全局的 `slog.Default()`。
+`os.O_APPEND` 保留已有日志，启动时不会清空文件。只写文件时，将 `io.MultiWriter(file, os.Stdout)` 改为 `file`。业务代码也可使用同一个 `logger`。为 Bot 设置日志器不会修改全局的 `slog.Default()`。
 
 ## 格式与级别
 
@@ -67,17 +67,17 @@ func NewLogger(output io.Writer) (*slog.Logger, *slog.LevelVar) {
 }
 ```
 
-用 `level.Set(slog.LevelDebug)` 开启 Debug，再用 `level.Set(slog.LevelInfo)` 恢复 Info。命令注册等诊断信息使用 Debug 级别。调整级别不改变消息处理行为。
+用 `level.Set(slog.LevelDebug)` 开启 Debug，再用 `level.Set(slog.LevelInfo)` 恢复 Info。命令注册等诊断信息使用 Debug 级别。
 
 ## 日志轮转
 
-生产部署可把标准输出交给运行环境收集。应用也可以提供实现 `io.Writer` 的轮转输出，再交给 slog Handler。
+在生产环境中，可以让运行环境收集标准输出。应用也可以提供实现 `io.Writer` 的日志轮转组件，并将它传给 slog Handler。
 
 ## 注意事项
 
 - 处理函数在退出前仍可能写日志。等机器人退出后再关闭文件，避免写入失败。多个服务共用日志器时，由外层服务[统一管理关闭](../getting-started/lifecycle.md)。
-- 传入 `WithLogger(nil)` 或省略该选项，SDK 都会保持静默。
-- SDK 不轮转文件，也不管理日志保留周期。
+- 传入 `WithLogger(nil)` 或省略该选项，SDK 都不会输出日志。
+- 请在应用中配置日志轮转和文件保留期限。
 
 ## 另请参阅
 

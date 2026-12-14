@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/ProgramCX/GoQQBot/internal/apiwire"
+	"github.com/ProgramCX/GoQQBot/pkg/message"
 )
 
 // Info 是 QQ 返回的群资料。
@@ -16,7 +17,20 @@ type Info struct {
 	Category    string   `json:"group_class_text"`
 	Tags        []string `json:"group_tags"`
 	MemberCount int      `json:"group_member_num"`
+	// UnionGroupOpenID 仅在绑定第三方应用时由 QQ 提供。
+	UnionGroupOpenID string `json:"union_group_openid,omitempty"`
+	OwnerOpenID      string `json:"owner_openid,omitempty"`
+	OwnerUnionOpenID string `json:"owner_union_openid,omitempty"`
 }
+
+// BotStateDetails 包含群内状态和管理员权限快照。
+type BotStateDetails struct {
+	BotState
+	// AdminPermissions 记录群主对各项管理员权限的授权状态。
+	AdminPermissions []message.BotPermissionItem `json:"admin_permissions,omitempty"`
+}
+
+const botStatePath = groupPath + "/bot_state"
 
 // BotState 是当前机器人在指定群中的身份和消息设置。
 type BotState struct {
@@ -39,11 +53,20 @@ func (c *Client) GetInfo(ctx context.Context, groupOpenID string) (*Info, error)
 
 // GetBotState 查询当前机器人在群中的状态。QQ 会检查应用的白名单权限。
 func (c *Client) GetBotState(ctx context.Context, groupOpenID string) (*BotState, error) {
-	path, err := apiwire.Path(groupPath+"/bot_state", groupOpenID)
+	path, err := apiwire.Path(botStatePath, groupOpenID)
 	if err != nil {
 		return nil, err
 	}
 	return apiwire.Do[BotState](ctx, c.requester(), http.MethodGet, path, nil)
+}
+
+// GetBotStateDetails 查询机器人在群内的状态和管理员权限。QQ 会检查应用的白名单权限。
+func (c *Client) GetBotStateDetails(ctx context.Context, groupOpenID string) (*BotStateDetails, error) {
+	path, err := apiwire.Path(botStatePath, groupOpenID)
+	if err != nil {
+		return nil, err
+	}
+	return apiwire.Do[BotStateDetails](ctx, c.requester(), http.MethodGet, path, nil)
 }
 
 // Member 是 QQ 群成员信息。JoinedAt 保留平台返回的 RFC3339 时间。

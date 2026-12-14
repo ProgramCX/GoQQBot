@@ -20,6 +20,31 @@ func (c *Context) GroupMemberChange() (*message.GroupMemberEvent, error) {
 	return decodeEvent[message.GroupMemberEvent](c, message.GROUP_MEMBER_ADD, message.GROUP_MEMBER_REMOVE)
 }
 
+// GroupRobotChange 解析机器人进群或退群事件。
+func (c *Context) GroupRobotChange() (*message.GroupRobotEvent, error) {
+	return decodeEvent[message.GroupRobotEvent](c, message.GROUP_ADD_ROBOT, message.GROUP_DEL_ROBOT)
+}
+
+// GroupBotProactiveMsgChange 解析群机器人主动消息开关变更事件。
+func (c *Context) GroupBotProactiveMsgChange() (*message.GroupBotProactiveMsgChangeEvent, error) {
+	return decodeEvent[message.GroupBotProactiveMsgChangeEvent](c, message.GROUP_BOT_PROACTIVE_MSG_CHANGE)
+}
+
+// GroupBotRecvScopeChange 解析群机器人消息接收范围变更事件。
+func (c *Context) GroupBotRecvScopeChange() (*message.GroupBotRecvScopeChangeEvent, error) {
+	return decodeEvent[message.GroupBotRecvScopeChangeEvent](c, message.GROUP_BOT_RECV_SCOPE_CHANGE)
+}
+
+// GroupMemberRoleChange 解析机器人在群里的成员角色变更事件。
+func (c *Context) GroupMemberRoleChange() (*message.GroupMemberRoleChangeEvent, error) {
+	return decodeEvent[message.GroupMemberRoleChangeEvent](c, message.GROUP_MEMBER_ROLE_CHANGE)
+}
+
+// GroupBotPermissionChange 解析群机器人管理员权限变更事件。
+func (c *Context) GroupBotPermissionChange() (*message.GroupBotPermissionChangeEvent, error) {
+	return decodeEvent[message.GroupBotPermissionChangeEvent](c, message.GROUP_BOT_PERMISSION_CHANGE)
+}
+
 // ChannelMessage 解析频道消息或频道私信，保留频道协议的成员、序号和引用字段。
 func (c *Context) ChannelMessage() (*channel.Message, error) {
 	return decodeEvent[channel.Message](c, message.AT_MESSAGE_CREATE, message.MESSAGE_CREATE, message.DIRECT_MESSAGE_CREATE)

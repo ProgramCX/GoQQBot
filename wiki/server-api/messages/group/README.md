@@ -1,13 +1,13 @@
 # 收发群聊消息
 
-群聊中 @机器人的消息和群内全量消息分别使用不同的事件。按平台已开放的权限订阅，收到消息后可用同一个回复方法。
+QQ 分别推送群里 @机器人的消息和群全量消息。请按已有权限订阅相应事件。收到这两类消息后，可以用同一个方法回复。
 
 ## 事件与用途
 
 | 事件 | 用途 |
 | --- | --- |
-| `GROUP_AT_MESSAGE_CREATE` | 群里 @机器人触发的消息 |
-| `GROUP_MESSAGE_CREATE` | 已获准接收的群全量消息 |
+| `GROUP_AT_MESSAGE_CREATE` | 接收群成员 @机器人时发送的消息 |
+| `GROUP_MESSAGE_CREATE` | 获准后接收群内的全部消息 |
 
 ## 共用业务函数
 
@@ -23,17 +23,17 @@ func ReplyShared(ctx *types.Context) error {
 }
 ```
 
-上下文会选择群消息路径和 `group_openid`。后台发消息时，使用明确的 `message.Target{Scene: message.SceneGroup, ID: groupOpenID}`。
+SDK 根据上下文选择群消息的请求路径并填写 `group_openid`。从后台发送群消息时，请用 `message.Target{Scene: message.SceneGroup, ID: groupOpenID}` 指定目标群聊。
 
-## 权限与边界
+## 群消息权限和标识的使用限制
 
-区分两个 OpenID。`group_openid` 标识群会话，`member_openid` 标识当前场景的用户。
+这两个 OpenID 的用途不同。`group_openid` 标识群会话，`member_openid` 标识当前场景的用户。
 
 ## 注意事项
 
-- 注册处理函数不会开通群全量消息权限。订阅前需确认平台已开放。
+- 如需接收群内的全部消息，请先向 QQ 申请权限，再订阅相应事件。
 - 群会话和成员的 OpenID 分别不同于普通群号和 QQ 号。
-- [群管理](../../group-management/README.md)与消息发送是两种能力。群管理客户端提供禁言和成员移除等专用方法。
+- [群管理](../../group-management/README.md)和发送群消息分别使用不同的接口。群管理客户端提供禁言和成员移除等专用方法。
 
 ## 另请参阅
 

@@ -35,6 +35,48 @@ func client(handler func(*http.Request) (*http.Response, error)) *api.Client {
 
 const sent = `{"id":"reply","timestamp":"2026-11-03T12:00:00+08:00","ext_info":{"ref_idx":"REFIDX_reply"},"future_result":true}`
 
+func TestGroupPrivateReplySharesSequenceWithGroupReply(t *testing.T) {
+	for _, event := range []message.EventId{message.GROUP_AT_MESSAGE_CREATE, message.GROUP_MESSAGE_CREATE} {
+		t.Run(string(event), func(t *testing.T) {
+			paths := []string{"/v2/groups/group/messages", "/v2/users/c2c%2Fid/messages"}
+			calls := 0
+			handler := &types.Context{
+				Payload: &types.Payload{T: event, D: json.RawMessage(`{"id":"source","group_openid":"group","author":{"member_openid":"member"}}`)},
+				Client: client(func(r *http.Request) (*http.Response, error) {
+					if calls >= len(paths) || r.Method != http.MethodPost || r.URL.EscapedPath() != paths[calls] {
+						t.Fatalf("unexpected request: %s %s", r.Method, r.URL.EscapedPath())
+					}
+					calls++
+					var body struct {
+						MessageID string `json:"msg_id"`
+						Sequence  int    `json:"msg_seq"`
+					}
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.MessageID != "source" || body.Sequence != calls {
+						t.Fatalf("unexpected reply body: %+v, %v", body, err)
+					}
+					return response(http.StatusOK, sent), nil
+				}),
+			}
+			ctx := context.Background()
+			outgoing := message.Text("reply")
+			if _, err := handler.SendPrivateReply(ctx, " ", outgoing); !errors.Is(err, types.ErrInvalidReplyContext) {
+				t.Fatalf("missing user ID: %v", err)
+			}
+			if err := handler.Reply(outgoing); err != nil {
+				t.Fatal(err)
+			}
+			result, err := handler.SendPrivateReply(ctx, "c2c/id", outgoing)
+			if err != nil || result.ID != "reply" || calls != len(paths) {
+				t.Fatalf("private reply: %+v, %v", result, err)
+			}
+			handler.Payload.T = message.C2C_MESSAGE_CREATE
+			if _, err := handler.SendPrivateReply(ctx, "c2c/id", outgoing); !errors.Is(err, types.ErrUnsupportedReply) {
+				t.Fatalf("non-group event: %v", err)
+			}
+		})
+	}
+}
+
 func TestReplyRoutesAndPayloads(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

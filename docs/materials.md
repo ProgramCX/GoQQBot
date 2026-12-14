@@ -130,4 +130,6 @@ go run ./examples/materials -config config.yaml -image-file "E:\Document\GoQQBot
 
 手机端只显示 `[说明文字]` 时，先在删除素材之前检查新发送的“上传并展示”和“复用当前素材”，并与电脑端比较。本地 JPEG/PNG/GIF 会带上实际尺寸；如果仍显示替代文字，需要结合手机 QQ 版本和平台实际转存结果继续验证，不能直接断言为客户端不支持，也不要把临时 PreviewURL 自动替换成永久引用。删除后的客户端缓存可能影响观察，应与删除前的显示分开记录。
 
+`/material-compare` 在一条 Markdown 中用同一个素材 URL 发送带尺寸和无尺寸两种写法，可直接对照手机和桌面 QQ 的显示。[实机步骤](../examples/management/RELEASE-CHECK.md#手机端-markdown-图片和交互)
+
 模拟测试从实际生成的菜单按钮找到处理器，覆盖群聊/单聊的上传、复用、列表和删除流程，也覆盖 MIME、ETag、游标编码和失败停止；它不代表 QQ 平台的真实验收已经完成。

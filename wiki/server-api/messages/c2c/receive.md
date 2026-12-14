@@ -1,12 +1,12 @@
 # 接收单聊消息
 
-用带事件类型的 `OnMessage` 接收无需命令前缀的单聊对话。
+注册 `OnMessage` 时指定单聊事件类型，就能接收没有命令前缀的单聊消息。
 
 ## 配置事件订阅
 
 ### 使用 WebSocket
 
-将所需条目合并到 `config.yaml` 现有的 `connection.websocket.intents` 列表，保留其他业务订阅。保存后重启机器人。
+将需要的订阅项添加到 `config.yaml` 现有的 `connection.websocket.intents` 列表中，保留已有的其他订阅。保存配置后重启机器人。
 
 ```yaml
 connection:
@@ -16,11 +16,11 @@ connection:
       - GROUP_AND_C2C_EVENT
 ```
 
-[全部 Intent 与下属事件](../../../getting-started/events/intents.md)
+[各 Intent 对应的事件](../../../getting-started/events/intents.md)
 
 ### 使用 Webhook
 
-在 QQ 机器人运营与管理后台选择 **开发设置 → 事件订阅与回调**。将接入方式设为 **Webhook**。在 **接收事件配置** 选择 **部分接收**，按事件标识勾选「单聊事件」里的 **C2C消息事件**（`C2C_MESSAGE_CREATE`）。保存设置。已选 **全部接收** 时，无需逐项勾选。
+打开 QQ 机器人运营与管理后台的 **开发设置 → 事件订阅与回调**，将接入方式设为 **Webhook**。在 **接收事件配置** 中选择 **部分接收**，按事件标识勾选 「单聊事件」里的 **C2C消息事件**（`C2C_MESSAGE_CREATE`），然后保存设置。如果已选择 **全部接收**，可以跳过逐项勾选这一步。
 
 [QQ 机器人运营与管理后台](https://q.qq.com/qqbot/dashboard/) · [配置 HTTPS 回调](../../../getting-started/events/webhook.md)
 
@@ -52,23 +52,43 @@ func RegisterPrivateReceiver(bot *goqqrobot.Bot, consume func(context.Context, s
 
 ## 选择字段
 
-`ctx.Message()` 在本地解析已收到的消息，不需要 API 客户端，也不会向 QQ 发请求。返回的是一份独立副本，修改其中的字段不会影响 SDK 内部的数据。
+`ctx.Message()` 在本地解析消息，无需 API 客户端。返回的消息是独立副本，修改副本不会影响 SDK 保存的数据。
 
 | 字段或方法 | 含义 |
 | --- | --- |
-| `ctx.Text()` | 路由移除首尾空白后的文本，命令保留 `/` |
-| `m.Content` | 平台下发的原始正文，保留空白 |
-| `m.ID` | 当前接收消息的 ID |
-| `m.Author.UserOpenID` / `m.SenderID()` | 单聊发送者标识 |
+| `ctx.Text()` | SDK 在路由时去掉首尾空白后的正文，命令仍保留 `/` |
+| `m.Content` | QQ 发来的原始正文，保留所有空白字符 |
+| `m.ID` | 收到的这条消息的 ID |
+| `m.Author.UserOpenID` / `m.SenderID()` | 单聊中发送消息的用户标识 |
+| `m.Author.Username`、`m.Author.Avatar` | QQ 随事件下发的昵称和头像 |
 | `m.Attachments` | 当前消息本身的附件 |
-| `m.Images()` | 当前消息及嵌套引用、转发中的图片附件 |
+| `m.Images()` | 当前消息中的图片附件，包括多层引用和转发消息中的图片 |
 | `m.ARK` / `m.MsgElements` | 卡片数据，以及各层引用和转发条目 |
+
+## 查询用户资料
+
+已知用户的单聊 OpenID 时，调用 `GetUserInfo` 读取 QQ 当前返回的昵称、头像和主动消息接收开关。如果已关联应用且 QQ 返回了相关数据，结果还包含 `UnionOpenID`。
+
+```go
+package guide
+
+import (
+	"context"
+
+	"github.com/ProgramCX/GoQQBot/pkg/api"
+)
+
+func ReadUserInfo(ctx context.Context, client *api.Client, userOpenID string) (*api.UserInfo, error) {
+	return client.GetUserInfo(ctx, userOpenID)
+}
+```
 
 ## 注意事项
 
 - 已匹配的命令优先处理，不会再进入普通消息函数。见[事件路由](../../../getting-started/events/routing.md)。
-- 无正文的图片也会进入 `OnMessage`。用 `ctx.Text() == ""` 提前过滤会漏掉这类图片。
-- 示例不会自动下载或转存用户附件。SDK 仅提供平台下发的内容，内置表情不一定有图片 URL。
+- 只有图片、没有文字的消息也会交给 `OnMessage`。用 `ctx.Text() == ""` 提前过滤会漏掉这类消息。
+- 如需保存附件，请用附件中的 URL 下载文件。部分内置表情没有图片 URL。
+- 用户资料查询要求机器人和用户为好友。QQ 在没有好友关系时返回 `40184001`。[官方用户资料接口](https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_users_user_openid_info.get.html)
 - `Raw` 或 `MessageScene` 可能含授权数据。把整份内容写入日志会暴露这些数据。
 
 ## 另请参阅

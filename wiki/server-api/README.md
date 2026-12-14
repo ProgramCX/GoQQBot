@@ -1,10 +1,10 @@
 # 服务端接口
 
-在消息处理函数中，可用 `Context` 直接回复当前会话。后台任务和独立服务可以使用 `api.Client`，无需建立事件连接。下表按 QQ 官方模块列出使用入口。
+在消息处理函数中，可用 `Context` 直接回复当前会话。后台任务和独立服务可以使用 `api.Client`，无需建立事件连接。下表按 QQ 官方模块列出了对应的使用指南。
 
-| 官方模块 | 从这里开始 | 当前 SDK 范围 |
+| 官方模块 | 使用指南 | SDK 支持的功能 |
 | --- | --- | --- |
-| 消息收发 | [消息收发概述](messages/README.md) | 单聊、群聊、频道收发及消息构造 |
+| 消息收发 | [消息收发概述](messages/README.md) | 构造消息，在单聊、群聊和频道中收发消息 |
 | 消息类型 | [消息类型](messages/types/README.md) | 文本、Markdown、卡片、媒体及旧版 ARK |
 | 消息交互 | [交互概述](messages/interactions/README.md) | 按钮、文本交互、回调路由和 ACK |
 | 富媒体消息 | [上传概述](messages/rich-media/README.md) | URL 上传、本地分片上传及底层分片步骤 |
@@ -15,21 +15,21 @@
 
 
 
-## 按调用方式选择入口
+## 按任务选择调用方法
 
 按处理函数或后台服务的需求选择方法。
 
 | 需求 | 入口 |
 | --- | --- |
 | 回复当前消息 | `ctx.ReplyText`、`ctx.Reply`、`ctx.SendReply` |
-| 后台向明确来源回复 | `client.SendReply` 与 `message.ReplyTarget` |
-| 显式主动发送 | `client.SendMessage`，平台检查主动消息资格 |
-| 上传后交给业务保存 | `client.UploadFile`、`client.UploadMarkdownImage` |
+| 在后台回复指定的消息或事件 | `client.SendReply` 与 `message.ReplyTarget` |
+| 主动发送消息 | `client.SendMessage`，平台检查主动消息资格 |
+| 上传文件并由应用保存结果 | `client.UploadFile`、`client.UploadMarkdownImage` |
 | 调用尚未封装的接口 | [原始 API 扩展](../advanced/raw-api.md) |
 
 ## 注意事项
 
-- “已封装”表示存在可调用的 SDK 方法。机器人权限和客户端显示仍需分别验证。
+- 使用已封装的接口时，请先确认机器人拥有对应权限。涉及消息显示的功能可以在 QQ 客户端中测试。
 - `Client.Request` 可调用原始路径。各模块提供哪些请求结构、响应结构和参数校验，请查阅对应页面。
 
 ## 另请参阅

@@ -1,6 +1,6 @@
 # 发送单聊消息
 
-用 `*types.Context` 回复当前用户。后台业务没有当前事件时，用 `*api.Client` 指定目标。
+用 `*types.Context` 回复当前用户。在没有当前事件的后台任务中，用 `*api.Client` 指定目标。
 
 ## 回复与输入状态
 
@@ -52,15 +52,15 @@ func NotifyPrivate(ctx context.Context, client *api.Client, userOpenID string) (
 
 用同一个 `Context` 回复多次时，SDK 会分配递增的 `msg_seq`。并发回复也会使用不同序号。需要自行控制重试时，可以通过 `.Sequence(n)` 指定序号。
 
-`ctx.SendReply(ctx.RequestContext(), outgoing)` 返回发送结果。撤回使用 `ID`，展示引用使用 `ExtInfo.RefIndex`。详见[引用与撤回](../reference-and-recall.md)。
+`ctx.SendReply(ctx.RequestContext(), outgoing)` 返回发送结果。撤回这条消息时用 `ID`，在后续回复中引用它时用 `ExtInfo.RefIndex`。详见[引用与撤回](../reference-and-recall.md)。
 
 ## 注意事项
 
 - `Typing(seconds)` 仅用于单聊。取值为 1 至 60 秒，依据 SDK 的参数校验。每次调用只发一次请求，不会在后台刷新。
-- QQ 检查主动消息（proactive message）的权限和配额。唤醒消息也无法绕过主动发送限制。
+- QQ 检查主动消息（proactive message）的权限和配额。唤醒消息同样受主动发送限制。
 - 请求失败仍会消耗序号。SDK 不自动重试 POST。
-- 混用自行固定序号的旧发送函数会破坏序号管理。
-- 把展示引用索引当作撤回 ID，无法定位要撤回的消息。
+- 如果同时调用使用固定序号的旧发送函数，可能打乱 SDK 分配的序号。
+- 撤回时请传入消息 ID，SDK 无法通过引用索引找到要撤回的消息。
 
 ## 另请参阅
 

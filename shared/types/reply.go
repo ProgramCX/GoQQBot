@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/ProgramCX/GoQQBot/pkg/message"
 	"github.com/ProgramCX/GoQQBot/pkg/message/button"
@@ -73,6 +74,37 @@ func (c *Context) SendReply(ctx context.Context, outgoing message.Outgoing) (*me
 	if err != nil {
 		return nil, err
 	}
+	return c.sendReplyTo(ctx, target, outgoing)
+}
+
+// SendPrivateReply 向当前群消息的发送者发起单聊回复。userOpenID 是发送者的单聊 OpenID。
+// QQ 检查好友关系和群消息配额。该方法与 SendReply 共用当前 Context 的消息序号。
+// 返回结果且 err 非 nil 时，QQ 已接受请求，但响应解码失败。
+func (c *Context) SendPrivateReply(ctx context.Context, userOpenID string, outgoing message.Outgoing) (*message.ReplyResult, error) {
+	if ctx == nil || c == nil || c.Payload == nil || c.Client == nil {
+		return nil, ErrInvalidReplyContext
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	switch c.Payload.T {
+	case message.GROUP_AT_MESSAGE_CREATE, message.GROUP_MESSAGE_CREATE:
+	default:
+		return nil, fmt.Errorf("%w: group message required", ErrUnsupportedReply)
+	}
+	if strings.TrimSpace(userOpenID) == "" {
+		return nil, fmt.Errorf("%w: C2C user OpenID is required", ErrInvalidReplyContext)
+	}
+	target, err := c.replyTarget()
+	if err != nil {
+		return nil, err
+	}
+	target.Scene = message.SceneC2C
+	target.ID = userOpenID
+	return c.sendReplyTo(ctx, target, outgoing)
+}
+
+func (c *Context) sendReplyTo(ctx context.Context, target message.ReplyTarget, outgoing message.Outgoing) (*message.ReplyResult, error) {
 	if _, err := outgoing.Build(target.Scene); err != nil {
 		return nil, err
 	}

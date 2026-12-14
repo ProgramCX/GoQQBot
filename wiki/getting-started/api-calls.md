@@ -2,9 +2,9 @@
 
 在事件处理函数里，可以直接调用 `ctx.Reply` 或 `ctx.UploadFile`。定时任务和后台服务可以用 `*api.Client` 直接调用 OpenAPI，无需启动 Bot 或模拟收到的事件。
 
-## 使用明确的回复目标
+## 指定回复对象
 
-把下面的函数放进业务包，调用时传入客户端。其余两个参数从[单聊事件](../server-api/messages/c2c/receive.md)中取出，分别是 `userOpenID` 和 `sourceMessageID`。
+将下面的函数放入业务包，调用时传入客户端。其余两个参数从[单聊事件](../server-api/messages/c2c/receive.md)中取出，分别是 `userOpenID` 和 `sourceMessageID`。
 
 ```go
 package guide
@@ -28,7 +28,7 @@ func ReplyToUser(parent context.Context, client *api.Client, userOpenID, sourceM
 }
 ```
 
-`ReplyTarget.MessageID` 与 `EventID` 二选一。回复消息时填消息的 `d.id`。回复可回复事件时填事件外层的 `id`。[引用与撤回](../server-api/messages/reference-and-recall.md)说明了这些标识的区别。
+`ReplyTarget.MessageID` 与 `EventID` 二选一。回复消息时填消息的 `d.id`。回复允许机器人回应的事件时填事件外层的 `id`。[引用与撤回](../server-api/messages/reference-and-recall.md)说明了这些标识的区别。
 
 主动消息（proactive message）使用 `Client.SendMessage(ctx, message.Target{...}, outgoing)`。在单聊里唤醒用户时，调用 `SendWakeup`。
 
@@ -52,11 +52,11 @@ func NewClient(appID, appSecret string) *api.Client {
 }
 ```
 
-SDK 自带的客户端默认 30 秒超时。如果传入自己的客户端，获取令牌和调用 API 都会用它。客户端和底层连接由你管理。
+SDK 默认客户端的超时时间为 30 秒。如果传入自己的客户端，获取令牌和调用 API 都会用它。客户端和底层连接由你管理。
 
-## 调用尚无专用方法的端点
+## 调用 SDK 尚未封装的接口
 
-SDK 还没有封装某个接口时，可以用 `Request` 发送 JSON 请求。路径、请求体、权限和返回值都按该接口的官方文档填写。
+SDK 还没有封装某个接口时，可以用 `Request` 发送 JSON 请求。请查阅该接口的官方文档，按要求设置路径和请求体，确认所需权限和返回值。
 
 ```go
 package guide
@@ -72,17 +72,17 @@ func RequestJSON(ctx context.Context, client *api.Client, method, path string, b
 }
 ```
 
-`path` 使用相对 OpenAPI 路径，例如 `/users/@me`。查询参数用 `url.Values.Encode()` 编码。`Get`、`Post`、`Put`、`Delete` 共用同一请求实现。
+`path` 填写 OpenAPI 的相对路径，如 `/users/@me`。查询参数用 `url.Values.Encode()` 编码。`Get`、`Post`、`Put`、`Delete` 共用同一套请求逻辑。
 
 
 
 ## 注意事项
 
-- 从真实事件中取出用户和消息标识。填普通 QQ 号码或引用索引会用错标识。
+- 请从实际收到的事件中获取用户标识和消息 ID。普通 QQ 号和引用索引不能替代这两个值。
 - 用 `Client.SendReply` 回复同一条消息多次时，用 `.Sequence(n)` 为每次回复编号。通过事件上下文的新版回复方法发送时，SDK 会统一编号。
 - 主动发送时，QQ 会检查发送资格、额度和接收方状态。即使省略回复来源，QQ 也会做这些检查。
-- 同一个客户端已经在被使用时，并发修改配置可能产生数据竞争。
-- 用 `Request` 时，请求字段由你按接口文档填写。路径只填 OpenAPI 相对路径，传完整 URL 会偏离约定。请求体传 Go 值，传入已经编码的 JSON 字符串会再编码一次。
+- 客户端开始处理请求后，并发修改配置可能产生数据竞争。
+- 使用 `Request` 时，请按接口文档填写请求字段。路径只能填 OpenAPI 相对路径，不能传完整 URL。请求体请传入 Go 值。如果传入已编码的 JSON 字符串，SDK 会再编码一次。
 - SDK 不会自动重试发送和上传。即使请求超时，QQ 也可能已经处理成功。如果调用同时返回结果和错误，先检查结果中的 `Raw`。直接重发可能会重复发送或上传。
 
 ## 另请参阅

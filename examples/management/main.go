@@ -70,16 +70,13 @@ func main() {
 func run() error {
 	path := flag.String("config", "config.yaml", "机器人配置文件")
 	name := flag.String("op", "listen", "测试操作名称")
-	input := flag.String("input", "", "JSON 参数文件")
+	input := flag.String("input", "", "JSON 参数文件，监听模式下指定私聊回复测试对象")
 	write := flag.Bool("write", false, "允许所选操作修改 QQ 数据或发送消息")
 	list := flag.Bool("list", false, "列出操作、位置参数和 JSON 参数类型")
 	check := flag.Bool("check", false, "批量运行只读验收并输出结果")
 	image := flag.String("image-file", "", "监听模式下 /sdk-image 使用的本地图片")
 	flag.Parse()
-	ops := make(map[string]operation)
-	registerGroup(ops, group.NewClient(nil))
-	registerChannel(ops, channel.NewClient(nil))
-	registerRobot(ops, robot.NewClient(nil))
+	ops := operations(nil)
 	if *list {
 		names := make([]string, 0, len(ops))
 		for key := range ops {
@@ -123,22 +120,34 @@ func run() error {
 		if *input != "" && op.input == "" {
 			return errors.New("该操作无需 JSON 参数")
 		}
-	} else if len(ids) > 0 || *input != "" {
-		return errors.New("listen 不接受位置参数或 JSON 文件")
+	} else if len(ids) > 0 || (*input != "" && !*write) {
+		return errors.New("listen 不接受位置参数，私聊回复验收参数需要 -write")
 	}
 	cfg, err := config.LoadConfig(*path)
 	if err != nil {
 		return err
 	}
 	if *name == "listen" {
-		return listen(*cfg, *image, *write)
+		var target checkInputs
+		if *input != "" {
+			target, err = readCheckInputs(*input)
+			if err != nil {
+				return err
+			}
+			needs := "group-openid"
+			if target.C2CUserOpenID != "" {
+				needs = "group-openid member-openid c2c-user-openid"
+			}
+			if _, missing := target.arguments("", needs); missing != "" {
+				return fmt.Errorf("群验收参数缺少 %s", missing)
+			}
+		}
+		return listen(*cfg, *image, *write, target)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	client := api.NewClient(cfg.Bot.AppId, cfg.Bot.AppSecret)
-	registerGroup(ops, group.NewClient(client))
-	registerChannel(ops, channel.NewClient(client))
-	registerRobot(ops, robot.NewClient(client))
+	ops = operations(client)
 	var raw []byte
 	if *input != "" {
 		raw, err = os.ReadFile(*input)
@@ -159,4 +168,18 @@ func run() error {
 	encoder := json.NewEncoder(os.Stdout)
 	encoder.SetIndent("", "  ")
 	return encoder.Encode(result)
+}
+
+func operations(client *api.Client) map[string]operation {
+	ops := make(map[string]operation)
+	registerGroup(ops, group.NewClient(client))
+	registerChannel(ops, channel.NewClient(client))
+	registerRobot(ops, robot.NewClient(client))
+	add(ops, "c2c-user-info", "c2c-user-openid", false, func(ctx context.Context, ids []string, _ noInput) (*api.UserInfo, error) {
+		return client.GetUserInfo(ctx, ids[0])
+	})
+	add(ops, "group-recall", "group-openid message-id", true, func(ctx context.Context, ids []string, input recallCheckInput) (any, error) {
+		return checkGroupRecall(ctx, client, ids[0], ids[1], input)
+	})
+	return ops
 }
