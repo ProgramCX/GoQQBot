@@ -65,7 +65,9 @@
 python wiki/_tools/check_docs.py
 ```
 
-[SDK rules](../.codex/rules/go-sdk.md)记录项目维护规范。历史核对记录见 [docs](../docs/api-coverage.md)。
+修改 SDK 前，请阅读 [Go SDK 开发规范](../.agents/rules/go-sdk.md)。使用 AI 辅助开发时，另请参阅 [AGENTS.md](../AGENTS.md)。历史核对记录见[接口覆盖记录](../docs/api-coverage.md)。
+
+核对接口参数、事件字段和权限要求时，请查阅 [QQ 机器人官方文档（API v2）](https://bot.q.qq.com/wiki/develop/api-v2/)。平台近期的接口调整见[官方变更记录](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html)。
 
 ## 注意事项
 
