@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an improvement to GoQQBot.
+title: '[Feature] '
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: Remove credentials, signed URLs, private messages, and personal identifiers before posting. [Report security vulnerabilities
+      privately](https://github.com/ProgramCX/GoQQBot/security/policy).
+- type: textarea
+  id: problem
+  attributes:
+    label: What problem are you trying to solve?
+  validations:
+    required: true
+- type: textarea
+  id: feature
+  attributes:
+    label: What would you like GoQQBot to do?
+  validations:
+    required: true
+- type: textarea
+  id: usage
+  attributes:
+    label: How would you use it?
+    description: Describe the workflow or proposed Go API.
+  validations:
+    required: false
+- type: textarea
+  id: code
+  attributes:
+    label: Minimal Go code
+    description: Use synthetic credentials and test data.
+    render: go
+  validations:
+    required: false
+- type: textarea
+  id: context
+  attributes:
+    label: Additional context
+  validations:
+    required: false

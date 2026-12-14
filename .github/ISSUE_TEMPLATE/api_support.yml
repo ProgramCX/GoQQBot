@@ -1,0 +1,71 @@
+name: QQ API support
+description: Request support for a QQ endpoint or event.
+title: '[QQ API] '
+labels:
+- enhancement
+- api
+body:
+- type: markdown
+  attributes:
+    value: Remove credentials, signed URLs, private messages, and personal identifiers before posting. [Report security vulnerabilities
+      privately](https://github.com/ProgramCX/GoQQBot/security/policy).
+- type: input
+  id: api-name
+  attributes:
+    label: Endpoint or event name
+  validations:
+    required: true
+- type: input
+  id: reference
+  attributes:
+    label: Official QQ documentation URL
+  validations:
+    required: true
+- type: dropdown
+  id: module
+  attributes:
+    label: Module
+    options:
+    - Authentication
+    - Events
+    - Messaging
+    - Interactions
+    - Media and materials
+    - Group management
+    - Guild management
+    - Bot management
+    - Other
+  validations:
+    required: true
+- type: dropdown
+  id: conversation
+  attributes:
+    label: Conversation type
+    options:
+    - C2C (direct message)
+    - Group
+    - Guild channel
+    - Guild direct message
+    - Multiple types
+    - Not applicable
+  validations:
+    required: true
+- type: textarea
+  id: permissions
+  attributes:
+    label: Required permissions or subscriptions
+  validations:
+    required: false
+- type: textarea
+  id: usage
+  attributes:
+    label: How should the SDK expose this API?
+  validations:
+    required: true
+- type: textarea
+  id: payload
+  attributes:
+    label: Sanitized request, response, or event JSON
+    render: json
+  validations:
+    required: false

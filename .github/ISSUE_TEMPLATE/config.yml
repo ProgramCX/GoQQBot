@@ -1,0 +1,17 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GoQQBot documentation
+    url: https://programcx.github.io/GoQQBot/
+    about: Browse the SDK guides and API reference in Chinese.
+  - name: Frequently asked questions
+    url: https://programcx.github.io/GoQQBot/faq/
+    about: Troubleshoot common connection, message, and upload issues.
+  - name: QQ Bot API documentation
+    url: https://bot.q.qq.com/wiki/develop/api-v2/
+    about: Check official API specifications and platform requirements.
+  - name: QQ Bot API changelog
+    url: https://bot.q.qq.com/wiki/develop/api-v2/changelog.html
+    about: Review recent changes to QQ endpoints, events, and limits.
+  - name: Report a security vulnerability privately
+    url: https://github.com/ProgramCX/GoQQBot/security/policy
+    about: Use the private contact in our security policy. Keep vulnerability details out of public issues.

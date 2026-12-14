@@ -1,0 +1,51 @@
+name: Documentation or accessibility issue
+description: Report unclear instructions, broken examples, or an accessibility barrier.
+title: '[Docs] '
+labels:
+- documentation
+body:
+- type: markdown
+  attributes:
+    value: Remove credentials, signed URLs, private messages, and personal identifiers before posting. [Report security vulnerabilities
+      privately](https://github.com/ProgramCX/GoQQBot/security/policy).
+- type: input
+  id: page
+  attributes:
+    label: Page URL or file path
+  validations:
+    required: true
+- type: dropdown
+  id: category
+  attributes:
+    label: Issue type
+    options:
+    - Incorrect information
+    - Example fails
+    - Unclear explanation
+    - Missing documentation
+    - Broken link
+    - Formatting
+    - Accessibility
+    - Other
+  validations:
+    required: true
+- type: textarea
+  id: problem
+  attributes:
+    label: What needs attention?
+    description: For accessibility issues, describe what you tried and what blocked you.
+  validations:
+    required: true
+- type: textarea
+  id: environment
+  attributes:
+    label: Browser, device, client, or assistive technology
+    description: Include versions if relevant.
+  validations:
+    required: false
+- type: textarea
+  id: suggestion
+  attributes:
+    label: Suggested improvement
+  validations:
+    required: false

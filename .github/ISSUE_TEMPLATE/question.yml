@@ -1,0 +1,51 @@
+name: Usage question
+description: Ask for help using the SDK.
+title: '[Question] '
+labels:
+- question
+body:
+- type: markdown
+  attributes:
+    value: Remove credentials, signed URLs, private messages, and personal identifiers before posting. [Report security vulnerabilities
+      privately](https://github.com/ProgramCX/GoQQBot/security/policy).
+- type: textarea
+  id: goal
+  attributes:
+    label: What are you trying to build?
+  validations:
+    required: true
+- type: input
+  id: sdk-version
+  attributes:
+    label: GoQQBot version
+    description: Include the release tag or commit.
+  validations:
+    required: true
+- type: textarea
+  id: attempts
+  attributes:
+    label: What have you tried?
+    description: Include the guide or API you followed, if any.
+  validations:
+    required: true
+- type: textarea
+  id: question
+  attributes:
+    label: Where do you need help?
+  validations:
+    required: true
+- type: textarea
+  id: code
+  attributes:
+    label: Minimal Go code
+    description: Use synthetic credentials and test data.
+    render: go
+  validations:
+    required: false
+- type: textarea
+  id: logs
+  attributes:
+    label: Sanitized logs or error messages
+    render: text
+  validations:
+    required: false

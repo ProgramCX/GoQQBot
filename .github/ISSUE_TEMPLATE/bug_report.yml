@@ -1,0 +1,108 @@
+name: Bug report
+description: Report unexpected SDK behavior or a regression.
+title: '[Bug] '
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: Remove credentials, signed URLs, private messages, and personal identifiers before posting. [Report security vulnerabilities
+      privately](https://github.com/ProgramCX/GoQQBot/security/policy).
+- type: textarea
+  id: summary
+  attributes:
+    label: What went wrong?
+  validations:
+    required: true
+- type: input
+  id: sdk-version
+  attributes:
+    label: GoQQBot version
+    description: Include the release tag or commit.
+  validations:
+    required: true
+- type: input
+  id: go-version
+  attributes:
+    label: Go version
+    description: Paste the output of go version.
+  validations:
+    required: true
+- type: dropdown
+  id: os
+  attributes:
+    label: Operating system
+    options:
+    - Linux
+    - Windows
+    - macOS
+    - FreeBSD
+    - Other
+  validations:
+    required: true
+- type: dropdown
+  id: connection
+  attributes:
+    label: Connection mode
+    options:
+    - WebSocket
+    - Webhook
+    - Standalone API client
+    - Not applicable
+    - Other
+  validations:
+    required: true
+- type: dropdown
+  id: conversation
+  attributes:
+    label: Conversation type
+    options:
+    - C2C (direct message)
+    - Group
+    - Guild channel
+    - Guild direct message
+    - Multiple types
+    - Not applicable
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+    description: Include relevant settings and the action that triggers the problem.
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: Expected behavior
+  validations:
+    required: true
+- type: textarea
+  id: actual
+  attributes:
+    label: Actual behavior
+  validations:
+    required: true
+- type: textarea
+  id: code
+  attributes:
+    label: Minimal Go code
+    description: Use synthetic credentials and test data.
+    render: go
+  validations:
+    required: false
+- type: input
+  id: error
+  attributes:
+    label: QQ error code and TraceID
+    description: Include the HTTP status if available.
+  validations:
+    required: false
+- type: textarea
+  id: logs
+  attributes:
+    label: Sanitized logs or error messages
+    render: text
+  validations:
+    required: false
