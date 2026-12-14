@@ -87,6 +87,24 @@ go run .
 
 In QQ, send `/hello A` directly to the bot. To try the same command in a test group, mention the bot at the start of the message. In either case, the bot replies with `Hello, A`. If you omit the name, it replies with `Usage: /hello name`.
 
+## Implemented features
+
+> [!NOTE]
+> **QQ API support:** GoQQBot includes official API updates published through December 11, 2026. See the [QQ Bot API v2 changelog](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html) and the [API coverage matrix](wiki/reference/coverage.md) for details.
+
+| Feature | Status |
+| --- | :---: |
+| WebSocket and Webhook connections with shared event routing and lifecycle management | ✅ |
+| Receive and send direct, group, and channel messages | ✅ |
+| Reply to messages, including private replies to group messages | ✅ |
+| Recall and reference messages; stream direct-message replies | ✅ |
+| Build rich-media messages; upload media from URLs or local files, including chunked uploads and Markdown assets | ✅ |
+| Build buttons and handle interaction callbacks | ✅ |
+| Query bot profiles, generate share links, and manage menus and command panels | ✅ |
+| Manage group information, announcements, bot permissions, members, moderation, blacklists, join requests, and approval settings | ✅ |
+| Manage channels, subchannels, members, roles, permissions, announcements, schedules, forums, and audio | ✅ |
+| Cache Access Tokens, deduplicate concurrent refreshes, configure custom HTTP clients, and inspect API errors | ✅ |
+
 ## Guides (in Chinese)
 
 - [Receive messages and register handlers](wiki/getting-started/events/routing.md)
