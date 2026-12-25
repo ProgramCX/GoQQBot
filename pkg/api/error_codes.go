@@ -3,6 +3,7 @@ package api
 import "errors"
 
 const (
+	codeTokenRejected         = 40011027
 	codeAPIAccessDenied       = 40012010
 	codeLegacyAPIAccessDenied = 11253
 	codeOperationDenied       = 40062003
@@ -21,6 +22,14 @@ const (
 )
 
 var (
+	// ErrTokenRejected 表示当前访问令牌已过期或无效。
+	ErrTokenRejected = errors.New("QQ access token expired or invalid")
+	// ErrRelationshipInvalid 表示目标不存在或用户、群关系已失效。
+	ErrRelationshipInvalid = errors.New("QQ target or relationship is no longer valid")
+	// ErrProactiveQuotaExceeded 表示用户或群的主动消息已达每日上限。
+	ErrProactiveQuotaExceeded = errors.New("QQ daily proactive message quota exceeded")
+	// ErrProactiveDisabled 表示用户拒收或群未开启主动消息。
+	ErrProactiveDisabled = errors.New("QQ proactive messages disabled")
 	// ErrAPIAccessDenied 表示机器人应用没有接口访问权限。
 	ErrAPIAccessDenied = errors.New("QQ application cannot access this API")
 	// ErrOperationDenied 表示 QQ 拒绝对指定对象执行操作。
@@ -49,6 +58,14 @@ func (e *APIError) Is(target error) bool {
 		return false
 	}
 	switch e.Code {
+	case codeTokenRejected:
+		return target == ErrTokenRejected
+	case 40011028, 40054004, 40034101, 40011036:
+		return target == ErrRelationshipInvalid
+	case 40034145, 40034146:
+		return target == ErrProactiveQuotaExceeded
+	case 40054013, 40034105:
+		return target == ErrProactiveDisabled
 	case codeAPIAccessDenied, codeLegacyAPIAccessDenied:
 		return target == ErrAPIAccessDenied
 	case codeOperationDenied, codeChannelRecallDenied:

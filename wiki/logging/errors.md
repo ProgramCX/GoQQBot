@@ -76,6 +76,18 @@ func NewObservedBot(path string, logger *slog.Logger) (*goqqrobot.Bot, error) {
 
 向 QQ 支持反馈时，可提供平台 TraceID。
 
+## 处理凭证和主动消息错误
+
+用 `errors.Is` 判断错误类别。需要区分具体原因时，可用 `errors.As` 取出 `*api.APIError` 并查看 `Code`。
+
+| QQ 错误码 | SDK 错误 | 处理方法 |
+| --- | --- | --- |
+| `40011027` | `api.ErrTokenRejected` | 旧令牌已失效。查询请求可配置[自动重试](../getting-started/api-calls.md) |
+| `40011028`、`40054004`、`40034101`、`40011036` | `api.ErrRelationshipInvalid` | 检查资源、好友关系、群成员身份或用户 ID。清理失效的映射，确认关系恢复后再发送 |
+| `40034145`、`40034146` | `api.ErrProactiveQuotaExceeded` | 已达到单个用户或群每天 1000 条主动消息的上限。暂停主动发送，检查回复来源和序号是否正确 |
+| `40054013` | `api.ErrProactiveDisabled` | 用户已拒收主动消息，待用户重新开启后再发送 |
+| `40034105` | `api.ErrProactiveDisabled` | 群主或管理员可在机器人资料卡中开启群内主动发言。关闭期间可使用被动回复 |
+
 ## 注意事项
 
 - 示例函数需传入非 nil 的日志器。

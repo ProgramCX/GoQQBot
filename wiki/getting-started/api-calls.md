@@ -76,6 +76,34 @@ func RequestJSON(ctx context.Context, client *api.Client, method, path string, b
 
 
 
+## 为查询请求设置重试次数
+
+默认情况下，SDK 只发送一次请求。创建客户端时，可用 `api.WithGETRetries` 为没有请求体的 GET 查询设置额外的尝试次数。
+
+```go
+package guide
+
+import "github.com/ProgramCX/GoQQBot/pkg/api"
+
+func NewQueryClient(appID, appSecret string) *api.Client {
+	return api.NewClient(appID, appSecret, api.WithGETRetries(2))
+}
+```
+
+这里的 `2` 表示首次请求失败后最多再试两次，合计最多三次。SDK 将重试次数限制在 0 至 5 次，超出范围的值按最近的边界处理。所有尝试共用调用方传入的上下文，取消上下文会中止等待。
+
+SDK 根据 QQ 返回的错误码判断是否重试。`APIError.Retryable()` 可用于查询该错误码是否允许重试。
+
+| QQ 错误码 | 开启 GET 重试后的处理方式 |
+| --- | --- |
+| `40011027` | SDK 将被拒绝的令牌标为失效，重新获取令牌后再试一次。并发请求共用刷新结果 |
+| `50000000` 至 `59999999` | SDK 按尝试次数将等待时间从 1 秒逐次加倍，并加入小于本次基础等待时间一半的随机延迟 |
+| 其他错误码 | 直接返回错误，按[错误处理指南](../logging/errors.md)检查参数、权限或业务状态 |
+
+即使关闭重试，SDK 收到 `40011027` 后也会将对应的旧令牌标为失效，下一次请求会重新获取令牌。令牌刷新失败、网络错误和单独的 HTTP 状态码都不会触发上述重试。
+
+SDK 不自动重发写入请求。如果需要重试被动消息，请沿用原来的 `msg_id` 和 `msg_seq`，避免 QQ 将重试识别为新消息。持续异常调用可能导致 QQ 暂停机器人使用相应接口。详见[QQ 官方错误处理与重试策略](https://bot.q.qq.com/wiki/develop/api-v2/dev-prepare/api-call-guide.html)。
+
 ## 注意事项
 
 - 请从实际收到的事件中获取用户标识和消息 ID。普通 QQ 号和引用索引不能替代这两个值。

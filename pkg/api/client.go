@@ -45,6 +45,7 @@ type Client struct {
 	mu          sync.RWMutex
 	httpClient  *http.Client
 	refresh     chan struct{}
+	getRetries  int
 }
 
 // NewClient constructs a dormant client. Credentials are used only when a request needs a token.
@@ -242,11 +243,35 @@ func (c *Client) request(ctx context.Context, method, path, contentType string, 
 	if c == nil || c.httpClient == nil || ctx == nil {
 		return nil, fmt.Errorf("API client and operation context are required")
 	}
-	token, err := c.AccessToken(ctx)
-	if err != nil {
-		return nil, err
+	retries := 0
+	if method == http.MethodGet && bodyReader == nil {
+		retries = c.getRetries
 	}
+	refreshed := false
+	for attempt := 0; ; attempt++ {
+		token, err := c.AccessToken(ctx)
+		if err != nil {
+			return nil, err
+		}
+		data, err := c.requestOnce(ctx, method, path, contentType, bodyReader, token)
+		failure, ok := err.(*APIError)
+		if !ok || !failure.Retryable() || attempt >= retries {
+			return data, err
+		}
+		if failure.Code == codeTokenRejected {
+			if refreshed {
+				return nil, err
+			}
+			refreshed = true
+			continue
+		}
+		if err := waitForRetry(ctx, attempt); err != nil {
+			return nil, err
+		}
+	}
+}
 
+func (c *Client) requestOnce(ctx context.Context, method, path, contentType string, bodyReader io.Reader, token string) ([]byte, error) {
 	url := BaseURL + path
 	req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
 	if err != nil {
@@ -302,6 +327,9 @@ func (c *Client) request(ctx context.Context, method, path, contentType string, 
 		apiErr := &APIError{StatusCode: resp.StatusCode, Code: failure.Code, TraceID: failure.TraceID, diagnostic: redactAPIDiagnostic(reason, c.appID, c.appSecret, token)}
 		if failure.Code == 304023 || failure.Code == 304024 {
 			apiErr.MessageAuditID = failure.Data.MessageAudit.ID
+		}
+		if failure.Code == codeTokenRejected {
+			c.InvalidateToken(token)
 		}
 		return nil, apiErr
 	}

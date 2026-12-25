@@ -48,7 +48,7 @@
 这些不应与“新加一个 API”混为一谈。
 
 - **缺少 GROUP_MEMBER_EVENT Intent**：官方 GROUP_JOIN_REQUEST、GROUP_MEMBER_ADD、GROUP_MEMBER_REMOVE 使用 `GROUP_MEMBER_EVENT (1<<24)`，但 `pkg/config/config.go` 的 IntentMask 没有这个名称，会在配置校验时拒绝它。Webhook 可在平台侧另行订阅，不能用此结论否认所有传输模式下的原始事件接收能力。[入群申请文档](https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_join_request.html)
-- **生命周期事件的便捷回复未覆盖**：官方支持对 FRIEND_ADD、C2C_MSG_RECEIVE、GROUP_ADD_ROBOT、GROUP_MSG_RECEIVE 等部分事件按 envelope event_id 回复；当前 Context.replyTarget 仅识别普通消息和 INTERACTION_CREATE。低层 Client.SendReply 可以手动传 ReplyTarget，不代表 Context.Reply 已覆盖这些事件。
+- **事件回复**：实测中，机器人通过 `Context.Reply` 成功回复了 `GROUP_ADD_ROBOT` 事件。回复 `GROUP_BOT_RECV_SCOPE_CHANGE` 事件时，SDK 和直接 HTTP 请求均收到 QQ 错误码 `40034027`。`GROUP_MSG_RECEIVE` 与 `GROUP_MSG_REJECT` 已下线。对于 `FRIEND_ADD`、`C2C_MSG_RECEIVE` 等允许回复的事件，请使用 `Client.SendReply` 并提供 `ReplyTarget`。
 - **旧频道发送响应时间戳不匹配**：旧 api/channel 发送函数解码为 `message.SendMessageResponse`，其 Timestamp 是 int64；官方频道发送示例 timestamp 为 RFC3339 字符串。存在 HTTP 已发送成功却因响应解码报错的风险，需与新 ReplyResult 的兼容策略统一。[频道发送文档](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/message/send.html)
 - **旧表态分页参数没有 URL 编码**：GetReactionUsers 直接拼接 cookie，特殊字符可能改变查询语义；ID 路径拼接和 nil/context 校验也未统一到新 API 入口。
 - **日志与异常处理已修正（2026-11-04）**：已删除旧频道消息体日志和日志包自动创建文件行为；Bot 支持独立 slog 注入及错误回调，handler panic 不再静默丢失。用法和停止返回值的迁移说明见 [日志与异常处理](diagnostics.md)。
@@ -132,9 +132,9 @@
 | [获取机器人在频道可用权限列表](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/api_permissions/get_guild_api_permission.html) | `GET /guilds/{guild_id}/api_permission` | 缺少领域封装 |
 | [发送机器人在频道接口权限的授权链接](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/api_permissions/post_api_permission_demand.html) | `POST /guilds/{guild_id}/api_permission/demand` | 缺少领域封装 |
 | [删除子频道公告（2022年3月15日后废弃）](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/delete_channel_announces.html) | `DELETE /channels/{channel_id}/announces/{message_id}` | 缺少领域封装 |
-| [删除频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/delete_guild_announces.html) | `DELETE /guilds/{guild_id}/announces/{message_id}` | 缺少领域封装 |
+| [删除频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/delete_guild_announces.html) | `DELETE /guilds/{guild_id}/announces/{message_id}` | 已下线，`DeleteAnnouncement` 已弃用 |
 | [创建子频道公告（2022年3月15日后废弃）](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/post_channel_announces.html) | `POST /channels/{channel_id}/announces` | 缺少领域封装 |
-| [创建频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/post_guild_announces.html) | `POST /guilds/{guild_id}/announces` | 缺少领域封装 |
+| [创建频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/post_guild_announces.html) | `POST /guilds/{guild_id}/announces` | 已下线，`CreateAnnouncement` 已弃用 |
 | [音频控制](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/audio/audio_control.html) | `POST /channels/{channel_id}/audio` | 缺少领域封装 |
 | [机器人下麦](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/audio/delete_mic.html) | `DELETE /channels/{channel_id}/mic` | 缺少领域封装 |
 | [机器人上麦](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/audio/put_mic.html) | `PUT /channels/{channel_id}/mic` | 缺少领域封装 |

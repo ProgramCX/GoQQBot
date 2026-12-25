@@ -122,8 +122,8 @@ func (c *Client) SendStreamChunk(ctx context.Context, target message.ReplyTarget
 	if target.Scene != message.SceneC2C || (target.MessageID != "" && target.EventID != "") || (!chunk.Wakeup && target.MessageID == "" && target.EventID == "") {
 		return nil, fmt.Errorf("%w: streaming requires C2C and a reply source or explicit wakeup", ErrInvalidReplyTarget)
 	}
-	if (chunk.InputMode != "" && chunk.InputMode != "append" && chunk.InputMode != "replace") || (chunk.InputState != 1 && chunk.InputState != 10) || chunk.Index < 0 || chunk.Sequence < 0 || (chunk.ContentType != "text" && chunk.ContentType != "markdown") || (chunk.Index > 0 && chunk.StreamMessageID == "") || (chunk.Index == 0 && chunk.StreamMessageID != "") {
-		return nil, fmt.Errorf("%w: invalid stream chunk", message.ErrInvalidMessage)
+	if err := chunk.Validate(); err != nil {
+		return nil, err
 	}
 	body := struct {
 		message.StreamChunk

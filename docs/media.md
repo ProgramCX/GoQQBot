@@ -138,7 +138,7 @@ _, err = ctx.SendStreamChunk(ctx.RequestContext(), message.StreamChunk{
 return err
 ```
 
-`InputMode` 默认 append，可选 replace；replace 必须保留已发送前缀，由业务管理该状态。InputState=1 生成中，10 结束。Index 从 0 递增，后续携带前一响应 ID。返回 `RemainingLength` 和完整 Raw。Context 与普通回复共享自动序号；独立 API 调用可用 `client.SendStreamChunk` 并显式管理序号。事件来源不变，SDK 不持久化流状态，不自动缓冲、排序或恢复。群聊调用输入状态或流式发送会返回明确的场景错误，调用方可按 Target.Scene 分支。
+`InputMode` 默认 append，可选 replace；replace 必须保留已发送前缀，由业务管理该状态。`InputState=1` 表示生成中，普通回复用 `10` 结束。附带自动建议时跳过 `10`，可选用 `11` 表示生成建议，最后在 `20` 片段中传入 `SuggestPrompts`。Index 从 0 递增，后续携带前一响应 ID。返回 `RemainingLength` 和完整 Raw。Context 与普通回复共享自动序号；独立 API 调用可用 `client.SendStreamChunk` 并显式管理序号。事件来源不变，SDK 不持久化流状态，不自动缓冲、排序或恢复。群聊调用输入状态或流式发送会返回明确的场景错误，调用方可按 Target.Scene 分支。
 
 ## 按钮验收示例
 

@@ -101,6 +101,16 @@ func ReadBotPermissions(ctx context.Context, client *api.Client, groupOpenID str
 
 `ctx.GroupRobotChange()` 解析 `GROUP_ADD_ROBOT` 和 `GROUP_DEL_ROBOT`。如果 QQ 下发了跨应用群标识，机器人加入或退出群聊的事件以及 `ctx.GroupMemberChange()` 的成员加入或退出事件都可读取 `UnionGroupOpenID`。
 
+## 回复机器人入群和接收范围变更事件
+
+根据[QQ 群消息接口文档](https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_groups_group_openid_messages.post.html)，`GROUP_ADD_ROBOT` 和 `GROUP_BOT_RECV_SCOPE_CHANGE` 均支持事件回复。收到事件后，可以调用 `ctx.ReplyText` 或 `ctx.Reply`。SDK 用事件数据中的 `group_openid` 确定目标群，并将事件最外层的 `id` 填入 `event_id`。缺少群标识或事件 ID 时，SDK 返回 `types.ErrInvalidReplyContext`。
+
+2026-12-25 实测中，机器人重新加入测试群后收到了 `GROUP_ADD_ROBOT` 事件，群内也显示了 `ctx.ReplyText` 发送的回复。
+
+测试群管理员先后两轮更改并恢复消息接收范围，机器人收到了全部四次 `GROUP_BOT_RECV_SCOPE_CHANGE` 事件。三次通过 `ctx.ReplyText` 回复，一次通过 Go 标准库直接调用群消息接口，QQ 均返回 `40034027`（该事件不支持回复消息）。详见[群事件实测记录](../../../examples/suggestions/README.md)。
+
+[群消息发送接口](https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_groups_group_openid_messages.post.html)还允许回复群内的 `INTERACTION_CREATE` 事件。回复交互消息和发送 ACK 的用法见[按钮回调](../messages/interactions/button-callbacks.md)。
+
 ## 注意事项
 
 - QQ 平台检查管理员身份、接口白名单、操作次数和业务资格。
