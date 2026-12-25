@@ -1,0 +1,8 @@
+{
+  "name": "goqqbot",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./wiki/.vitepress/dist"
+  },
+  "previews": {}
+}
