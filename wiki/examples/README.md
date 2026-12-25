@@ -8,6 +8,7 @@
 
 | 示例 | 启动命令 | 如何触发 |
 | --- | --- | --- |
+| 单聊自动建议与群事件回复 | `go run ./examples/suggestions -config config.yaml` | 单聊 `/suggest`，群事件回复需[指定测试群](../../examples/suggestions/README.md) |
 | 基础单聊回复 | `go run ./examples/echo -config config.yaml` | 单聊 `/hello` |
 | Markdown 菜单 | `go run ./examples/menu -config config.yaml` | `/menu` |
 | 消息交互 | `go run ./examples/interactions -config config.yaml` | `/interact`，按钮见示例菜单 |

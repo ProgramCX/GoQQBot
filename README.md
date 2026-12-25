@@ -90,20 +90,20 @@ In QQ, send `/hello A` directly to the bot. To try the same command in a test gr
 ## Implemented features
 
 > [!NOTE]
-> **QQ API support:** GoQQBot includes official API updates published through December 11, 2026. See the [QQ Bot API v2 changelog](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html) and the [API coverage matrix](wiki/reference/coverage.md) for details.
+> **QQ API support:** GoQQBot implements the changes listed under December 18, 2026. In [live tests](examples/suggestions/README.md), Markdown suggestions, both streaming flows, and replies to bot join events worked as expected. QQ returned `40034027` when the bot replied to changes in the group’s message reception settings. See the [QQ Bot API v2 changelog](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html) and the [API coverage matrix](wiki/reference/coverage.md) for details.
 
 | Feature | Status |
 | --- | :---: |
 | WebSocket and Webhook connections with shared event routing and lifecycle management | ✅ |
 | Receive and send direct, group, and channel messages | ✅ |
 | Reply to messages, including private replies to group messages | ✅ |
-| Recall and reference messages; stream direct-message replies | ✅ |
+| Recall and reference messages; stream replies and offer suggested responses in direct messages | ✅ |
 | Build rich-media messages; upload media from URLs or local files, including chunked uploads and Markdown assets | ✅ |
 | Build buttons and handle interaction callbacks | ✅ |
 | Query bot profiles, generate share links, and manage menus and command panels | ✅ |
 | Manage group information, announcements, bot permissions, members, moderation, blacklists, join requests, and approval settings | ✅ |
-| Manage channels, subchannels, members, roles, permissions, announcements, schedules, forums, and audio | ✅ |
-| Cache Access Tokens, deduplicate concurrent refreshes, configure custom HTTP clients, and inspect API errors | ✅ |
+| Manage channels, subchannels, members, roles, permissions, schedules, forums, and audio | ✅ |
+| Cache Access Tokens, deduplicate concurrent refreshes, configure custom HTTP clients, enable GET retries, and inspect API errors | ✅ |
 
 ## Guides (in Chinese)
 

@@ -24,6 +24,31 @@ func ReplyPrivate(ctx *types.Context) error {
 
 用 `ctx.ReplyText("查询完成")` 回复普通文字。构造消息不会联网，调用 `Reply` 才会发送。
 
+## 为单聊消息添加自动建议
+
+调用 `SuggestPrompt` 可以在单聊文本或 Markdown 消息下方列出建议。用户点击一条建议后，QQ 会以用户的身份发送该条文字。建议中如果包含命令，机器人可以用现有的命令处理函数接收。
+
+```go
+package guide
+
+import (
+	"github.com/ProgramCX/GoQQBot/pkg/message"
+	"github.com/ProgramCX/GoQQBot/shared/types"
+)
+
+func ReplyWithSuggestions(ctx *types.Context) error {
+	reply := message.Text("请选择要查看的内容。").
+		SuggestPrompt("查看帮助", "查看菜单")
+	return ctx.Reply(reply)
+}
+```
+
+将 `message.Text` 换成 `message.Markdown` 即可为 Markdown 正文添加建议。再次调用 `SuggestPrompt` 会替换已有建议。
+
+[QQ 单聊发送接口](https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_users_user_openid_messages.post.html)允许每条消息附带 1 至 3 条建议，每条最多 20 个汉字。SDK 按 Unicode 码点计数，空字符串和纯空白均无效。建议不符合要求、消息类型不支持或会话不是单聊时，`Build` 或发送方法会返回 `message.ErrInvalidMessage`，可用 `errors.Is` 判断。
+
+流式消息需要在最后一个片段中添加建议，详见[单聊流式消息](../streaming.md)。
+
 ## 后台业务主动发送
 
 下面的函数接收业务系统提供的客户端和已知的 `user_openid`。调用方传入可取消的上下文。

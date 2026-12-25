@@ -55,6 +55,8 @@ type PinnedMessages struct {
 }
 
 // CreateAnnouncement 设置频道全局公告。推荐子频道列表由本次请求整体替换。
+//
+// Deprecated: QQ 已下线频道公告接口。
 func (c *Client) CreateAnnouncement(ctx context.Context, guildID string, input AnnouncementInput) (*Announcement, error) {
 	path, err := apiwire.Path("/guilds/%s/announces", guildID)
 	if err != nil {
@@ -64,6 +66,8 @@ func (c *Client) CreateAnnouncement(ctx context.Context, guildID string, input A
 }
 
 // DeleteAnnouncement 删除指定消息公告。传入 all 可删除全局公告，包括推荐子频道公告。
+//
+// Deprecated: QQ 已下线频道公告接口。
 func (c *Client) DeleteAnnouncement(ctx context.Context, guildID, messageID string) error {
 	path, err := apiwire.Path("/guilds/%s/announces/%s", guildID, messageID)
 	if err != nil {

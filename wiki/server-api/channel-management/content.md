@@ -1,6 +1,6 @@
 # 频道内容管理
 
-用 `channel.NewClient(client)` 管理频道公告、精华消息、日程和论坛帖子，也可控制语音子频道的播放及麦克风状态。频道客户端复用原有客户端的认证与 HTTP 配置。
+用 `channel.NewClient(client)` 管理精华消息、日程和论坛帖子，也可控制语音子频道的播放及麦克风状态。频道客户端复用原有客户端的认证与 HTTP 配置。
 
 ## 配置事件订阅
 
@@ -35,7 +35,7 @@ connection:
 
 | 模块 | 官方接口文档 | SDK 方法 |
 | --- | --- | --- |
-| 公告 | [创建频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/post_guild_announces.html) | `CreateAnnouncement`、`DeleteAnnouncement` |
+| 频道公告（已下线） | [创建频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/post_guild_announces.html)、[删除频道公告](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/announces/delete_guild_announces.html) | `CreateAnnouncement`、`DeleteAnnouncement` 已弃用 |
 | 精华消息 | [添加精华消息](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/pins/put_pins_message.html)、[获取精华消息](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/pins/get_pins_message.html) | `AddPin`、`ListPins`、`DeletePin` |
 | 日程 | [创建日程](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/schedule/post_schedule.html)、[日程列表](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/schedule/get_schedules.html) | `CreateSchedule`、`ListSchedules`、`GetSchedule`、`UpdateSchedule`、`DeleteSchedule` |
 | 论坛 | [发表帖子](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/forum/put_thread.html)、[帖子列表](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/channel/content/forum/get_threads_list.html) | `CreateThread`、`ListThreads`、`GetThread`、`DeleteThread` |
@@ -81,12 +81,11 @@ func pinMessage(ctx context.Context, client *api.Client, channelID, messageID st
 
 ## 注意事项
 
-- **公告。** 创建消息公告时需同时提供消息 ID 和子频道 ID。每次更新都会替换整个推荐子频道列表，最多 3 项，且各子频道需对全体成员可见。消息公告和推荐子频道公告会互相替换。
-- **删除范围。** `DeleteAnnouncement` 和 `DeletePin` 接受平台保留值 `all`。使用这个值会删除整个频道的全局公告或指定子频道的全部精华。删除推荐子频道公告也使用 `all`。
+- QQ 已下线创建和删除频道公告的接口。SDK 保留旧方法以兼容现有代码。查询 QQ 群的公告和入群须知请使用[群公告接口](../group-management/README.md)。
+- 调用 `DeletePin` 时，传入 `all` 会删除指定子频道的全部精华消息。
 - **精华与日程。** 子频道最多保留 20 条精华，只有可见消息可设为精华。创建、修改和删除日程需要管理员权限。创建日程时，平台限制每位管理员每天 10 次，每个频道每天 100 次。
 - **论坛。** 发帖接口返回的是任务 ID。查询详情时使用帖子 ID。平台当前只向私域机器人开放这些接口，开通后需从频道移除机器人并重新添加。
 - **音频。** 这些接口要求平台授予音频权限。使用 `AudioStart` 时传入音频 URL，暂停、继续和停止只传对应操作。
-- **旧接口。** 请用全局公告接口管理频道公告。旧版子频道公告接口已废弃。
 - 频道小程序在 JS 客户端运行，页面也由客户端渲染。
 
 ## 另请参阅

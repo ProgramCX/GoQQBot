@@ -260,6 +260,18 @@ func (m Outgoing) Build(scene Scene) (map[string]json.RawMessage, error) {
 		return invalid("columns must be in 1..5")
 	}
 	fields := m.copyFields()
+	if raw, ok := fields["suggest_prompt"]; ok {
+		if scene != SceneC2C || (m.kind != PLAINTEXT && m.kind != MARKDOWN) {
+			return invalid("suggest_prompt requires C2C text or Markdown")
+		}
+		var prompts []SuggestPrompt
+		if json.Unmarshal(raw, &prompts) != nil {
+			return invalid("invalid suggest_prompt")
+		}
+		if err := validatePrompts(prompts); err != nil {
+			return nil, err
+		}
+	}
 	if len(m.fragments) > 0 {
 		var content string
 		var markdown map[string]json.RawMessage
