@@ -90,7 +90,7 @@ go run .
 ## 已实现功能
 
 > [!NOTE]
-> **QQ API 支持范围：** SDK 已按 QQ 官方变更记录中标注为 2026 年 12 月 18 日的条目更新。[实机测试](examples/suggestions/README.md)确认，单聊 Markdown 自动建议、两种流式回复和机器人入群事件回复均正常。机器人回复群消息接收范围变更事件时，QQ 返回 `40034027`。详情见 [QQ 机器人 API v2 官方变更记录](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html)和[接口覆盖表](wiki/reference/coverage.md)。
+> **QQ API 支持范围：** SDK 已按 QQ 官方变更记录中标注为 2026 年 12 月 18 日的条目更新。
 
 | 功能 | 状态 |
 | --- | :---: |

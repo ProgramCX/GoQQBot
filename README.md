@@ -90,7 +90,7 @@ In QQ, send `/hello A` directly to the bot. To try the same command in a test gr
 ## Implemented features
 
 > [!NOTE]
-> **QQ API support:** GoQQBot implements the changes listed under December 18, 2026. In [live tests](examples/suggestions/README.md), Markdown suggestions, both streaming flows, and replies to bot join events worked as expected. QQ returned `40034027` when the bot replied to changes in the group’s message reception settings. See the [QQ Bot API v2 changelog](https://bot.q.qq.com/wiki/develop/api-v2/changelog.html) and the [API coverage matrix](wiki/reference/coverage.md) for details.
+> **QQ API support:** GoQQBot implements the changes listed under December 18, 2026.
 
 | Feature | Status |
 | --- | :---: |
